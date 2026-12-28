@@ -1,0 +1,45 @@
+{
+  "version": "2026.4",
+  "limits": {
+    "licensed_states": ["AZ","CO","GA","IL","IN","IA","KS","MI","MN","MO","NE","NC","OH","OK","PA","SC","TN","TX","VA","WI"],
+    "tiv_refer": 25000000, "tiv_max": 75000000,
+    "incurred_refer": 250000, "incurred_max": 1000000, "claims_refer": 5,
+    "oldest_year": 1970,
+    "frame_unsprinklered_max": 5000000,
+    "gl_occurrence_max": 2000000,
+    "revenue_min": 5000000, "revenue_max": 250000000,
+    "loss_run_years": 5
+  },
+  "classes": {
+    "light_manufacturing": {"label": "Light manufacturing", "appetite": "acceptable", "section": "2.1"},
+    "wholesale_distribution": {"label": "Wholesale and distribution", "appetite": "acceptable", "section": "2.1"},
+    "office_professional": {"label": "Offices and professional services", "appetite": "acceptable", "section": "2.1"},
+    "retail": {"label": "Retail stores", "appetite": "acceptable", "section": "2.1"},
+    "commercial_real_estate": {"label": "Commercial real estate, lessor's risk", "appetite": "acceptable", "section": "2.1"},
+    "food_processing": {"label": "Food processing", "appetite": "refer", "section": "2.2"},
+    "hospitality": {"label": "Hotels and restaurants", "appetite": "refer", "section": "2.2"},
+    "woodworking": {"label": "Woodworking and furniture manufacturing", "appetite": "refer", "section": "2.2"},
+    "contractors": {"label": "Contractors", "appetite": "refer", "section": "2.2"},
+    "fireworks_explosives": {"label": "Fireworks, ammunition and explosives", "appetite": "prohibited", "section": "2.3"},
+    "recycling_waste": {"label": "Recycling, scrap and waste handling", "appetite": "prohibited", "section": "2.3"},
+    "cannabis": {"label": "Cannabis growing, processing or sale", "appetite": "prohibited", "section": "2.3"},
+    "chemical_manufacturing": {"label": "Chemical manufacturing", "appetite": "prohibited", "section": "2.3"},
+    "other_unclear": {"label": "Not listed, or cannot be determined", "appetite": "refer", "section": "2.4"}
+  },
+  "sections": [
+    {"id": "1.1", "title": "Territory", "text": "Every insured location must be in a state where Tarnfield is licensed: AZ, CO, GA, IL, IN, IA, KS, MI, MN, MO, NE, NC, OH, OK, PA, SC, TN, TX, VA, WI. A submission with any location outside these states is out of appetite."},
+    {"id": "1.2", "title": "Size of business", "text": "Tarnfield writes mid-sized businesses with annual revenue from $5 million to $250 million. Refer a business outside this range."},
+    {"id": "2.1", "title": "Classes we want", "text": "Light manufacturing, wholesale and distribution, offices and professional services, retail stores, and lessor's risk commercial real estate. Metal machining and plastics assembly count as light manufacturing if there is no foundry work and no bulk flammable storage."},
+    {"id": "2.2", "title": "Classes that need referral", "text": "Food processing, hotels and restaurants, woodworking and furniture manufacturing, and contractors. For food processing, consider ammonia refrigeration, insulated panel construction and commercial cooking. For woodworking, consider dust collection, finishing and spray booths."},
+    {"id": "2.3", "title": "Classes we do not write", "text": "Fireworks, ammunition and explosives; recycling, scrap and waste handling, including battery recycling; cannabis growing, processing or sale; chemical manufacturing. A business counts as prohibited if any material part of its operations falls in one of these classes, even when the application describes it as something else, such as distribution or logistics."},
+    {"id": "2.4", "title": "Unlisted or unclear operations", "text": "If the operations are not listed or cannot be determined from the submission, refer. Never assume the most favourable class."},
+    {"id": "3.1", "title": "Total insured value", "text": "Total insured value (TIV) is buildings, contents and business income across all locations. Up to $25 million may be quoted within normal authority. Above $25 million needs a senior underwriter. Above $75 million is out of appetite."},
+    {"id": "3.2", "title": "Age of buildings", "text": "Refer any building built before 1970 unless roof, wiring, plumbing and heating updates are documented. The underwriter should confirm the update years."},
+    {"id": "3.3", "title": "Construction and protection", "text": "Refer any single frame-construction location above $5 million that has no sprinklers. Prefer masonry, non-combustible or fire-resistive construction with a central station alarm."},
+    {"id": "4.1", "title": "Claims history", "text": "Refer when total incurred losses over five years exceed $250,000 or there are five or more claims. Above $1 million incurred is out of appetite. Look at cause as well as cost: repeated losses of one kind matter more than one large, corrected loss."},
+    {"id": "4.2", "title": "Loss runs required", "text": "Carrier loss runs for the last five years are required before a quote is released. A broker's statement that there are no losses is not enough."},
+    {"id": "5.1", "title": "General liability limits", "text": "Standard limits are $1 million per occurrence and $2 million aggregate. Refer any request above $2 million per occurrence."},
+    {"id": "6.1", "title": "Natural hazards", "text": "Check wind and hail, flood, and wildfire for every location. One location graded high is a matter for the underwriter's judgement and for deductibles. Several locations graded high for the same peril is an accumulation concern and should be raised."},
+    {"id": "7.1", "title": "Duplicate submissions", "text": "If another broker has already submitted the same business, Tarnfield deals with the first broker until the insured provides a broker of record letter. Refer a duplicate and do not quote it to the second broker."}
+  ]
+}

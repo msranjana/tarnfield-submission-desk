@@ -1,0 +1,87 @@
+# Tarnfield submission desk
+
+Agents read each broker submission, prove what they found, check it against the appetite guide and suggest an outcome. A person settles what is missing, and a person makes every decision to quote, decline or refer. Every step is on a record that can be exported for audit.
+
+Tarnfield Commercial Insurance is fictional. All submissions, people and systems here are invented.
+
+## How it works
+
+1. **A submission arrives.** It comes from the sample inbox or an upload of PDF, XLSX, CSV or text files.
+2. **Three agents prepare it.** This happens in the background and needs no one to start it.
+3. **An assistant settles only the exceptions:** values that are missing, in conflict or not proven. They edit and send the drafted broker email, then create the policy system entry in one click.
+4. **An underwriter decides,** with the reasons, the checks and the source documents on one screen. Referrals go to a senior underwriter.
+5. **Compliance opens the record** of any submission and exports it.
+
+A submission that breaks a firm appetite limit skips step 3 and goes straight to an underwriter, so the broker can have an answer without waiting for paperwork that would not change it.
+
+## The agents
+
+The agents run on [Lyzr](https://www.lyzr.ai) through its Python SDK. Their instructions and output formats are in [definitions.py](backend/app/agents/definitions.py), and the order of work is in [pipeline.py](backend/app/agents/pipeline.py).
+
+| Agent | What it does | Tools |
+|---|---|---|
+| Reader | Extracts the facts, each with a quote and the page or row it came from | None |
+| Risk analyst | Chooses what to look up, classifies the business, weighs both sides and suggests an outcome | Appetite guide, policy system, location hazards, loss summary (all read-only) |
+| Broker correspondent | Drafts one email asking for what is missing | None |
+
+### What is deliberately not left to an agent
+
+| Job | Where | Why |
+|---|---|---|
+| Checking each quote is really in the document and contains the value | [verify.py](backend/app/agents/verify.py) | A made-up value must not look like a real one |
+| Appetite limits, totals, conflicts, quoting authority | [rules.py](backend/app/rules.py) | These have exact answers |
+| Making a suggestion more cautious when a rule fails | [rules.py](backend/app/rules.py) | A rule can move quote to refer or decline, never the other way |
+| Sending email, writing to the policy system, deciding | [main.py](backend/app/main.py) | No agent has a tool for any of these |
+
+If Lyzr fails twice, or files cannot be read, the submission goes to a person with the reason shown. The product never fills the gap with invented output.
+
+## The record
+
+- Each entry holds a fingerprint of the entry before it, so a changed or removed entry shows up.
+- A database trigger rejects updates and deletes.
+- Each decision stores a copy of what the underwriter had in front of them: facts, sources, corrections, checks and the agents' suggestion.
+- Each agent run stores its answer, its lookups, and the exact version of the instructions and model used. Changing an agent creates a new version and leaves the old one in place.
+
+**Limit:** someone with full control of the database could remove the trigger and rebuild a whole chain. In production, the latest fingerprint should also be copied to storage that the database administrators cannot change.
+
+## Assumptions
+
+- **Appetite guide.** The brief did not include one, so the limits, classes and states in [appetite_guide.json](backend/standins/appetite_guide.json) are invented.
+- **Authority** is based on total insured value: $10 million, $25 million and $75 million in the sample team.
+- **"Quote" means approved to quote.** Pricing and issuing stay in the policy system.
+- **Loss runs** for five years are needed before a quote. Without them, only a senior underwriter can quote.
+- **When the stated total and the location schedule disagree,** the higher figure is used until a person settles it.
+- **When two brokers send the same business,** the first one received has priority.
+- **Stand-ins:** the inbox, policy system and hazard grades are simulated. Emails are recorded but not delivered.
+- **Persona picker:** this replaces single sign-on for the demonstration. Permissions are still enforced on the server.
+
+## Left out on purpose
+
+Live mailbox and policy system connections, pricing, reading scans (they go to a person), single sign-on, and management reporting.
+
+## Agent evaluation
+
+[evals/run.py](backend/evals/run.py) puts all ten samples through the real agents and compares them with [expected answers](backend/evals/expected.json).
+
+**Results: not run yet.**
+
+## Run it locally
+
+You need [uv](https://docs.astral.sh/uv/), Node 22 and a Lyzr API key.
+
+```
+cp .env.example .env            # add your LYZR_API_KEY
+cd frontend && npm ci && npm run build && cd ../backend
+uv run uvicorn app.main:app     # http://127.0.0.1:8000, access code: tarnfield
+```
+
+The first start puts seven samples through the agents, which uses Lyzr credit. Set `SEED_ON_START=0` to skip that.
+
+```
+uv run pytest                   # no key or credit needed
+uv run python -m evals.run      # uses Lyzr credit
+```
+
+## Deploy
+
+[render.yaml](render.yaml) describes one web service and one Postgres database. In Render, create a Blueprint from this repo and enter `LYZR_API_KEY` and `ACCESS_CODE` when asked. Run a single instance, because the job worker runs inside the web process. `DAILY_RUN_CAP` limits agent runs per day.

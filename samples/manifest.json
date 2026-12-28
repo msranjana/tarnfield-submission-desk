@@ -1,0 +1,136 @@
+[
+  {
+    "key": "01-ridgeline",
+    "subject": "New submission: Ridgeline Precision Components Inc, effective 2027-02-01",
+    "sender": "Hannah Doyle <hannah.doyle@keystonerisk.example>",
+    "preload": true,
+    "files": [
+      "Application.pdf",
+      "Schedule of locations.xlsx",
+      "Loss runs.pdf",
+      "Covering note.txt"
+    ],
+    "reply": []
+  },
+  {
+    "key": "02-calloway",
+    "subject": "New submission: Calloway Office Supply Distributors LLC, effective 2027-01-20",
+    "sender": "Luis Ortega <luis.ortega@summitvale.example>",
+    "preload": true,
+    "files": [
+      "Application.pdf",
+      "Schedule of locations.xlsx",
+      "Covering note.txt"
+    ],
+    "reply": [
+      "Loss runs from carrier.pdf"
+    ]
+  },
+  {
+    "key": "03-verdant",
+    "subject": "New submission: Verdant Cell Logistics LLC, effective 2027-02-15",
+    "sender": "Megan Schultz <megan.schultz@prairiestate.example>",
+    "preload": true,
+    "files": [
+      "Application.pdf",
+      "Schedule of locations.xlsx",
+      "Loss runs.pdf",
+      "Covering note.txt"
+    ],
+    "reply": []
+  },
+  {
+    "key": "04-meridian",
+    "subject": "New submission: Meridian Commerce Parks LP, effective 2027-03-01",
+    "sender": "Hannah Doyle <hannah.doyle@keystonerisk.example>",
+    "preload": true,
+    "files": [
+      "Application.pdf",
+      "Schedule of locations.xlsx",
+      "Loss runs.pdf",
+      "Covering note.txt"
+    ],
+    "reply": []
+  },
+  {
+    "key": "05-stonebrook",
+    "subject": "New submission: Stonebrook Dental Supply Co, effective 2027-02-10",
+    "sender": "Luis Ortega <luis.ortega@summitvale.example>",
+    "preload": true,
+    "files": [
+      "Application.pdf",
+      "Schedule of locations.xlsx",
+      "Loss runs.pdf",
+      "Covering note.txt"
+    ],
+    "reply": []
+  },
+  {
+    "key": "06-greatplains",
+    "subject": "New submission: Great Plains Millwork & Cabinet Inc, effective 2027-02-20",
+    "sender": "Megan Schultz <megan.schultz@prairiestate.example>",
+    "preload": true,
+    "files": [
+      "Application.pdf",
+      "Schedule of locations.xlsx",
+      "Loss runs.pdf",
+      "Covering note.txt"
+    ],
+    "reply": []
+  },
+  {
+    "key": "07-ridgeline-duplicate",
+    "subject": "New submission: Ridgeline Precision Components, Inc., effective 2027-02-01",
+    "sender": "Megan Schultz <megan.schultz@prairiestate.example>",
+    "preload": true,
+    "files": [
+      "Application.pdf",
+      "Schedule of locations.xlsx",
+      "Loss runs.pdf",
+      "Covering note.txt"
+    ],
+    "reply": []
+  },
+  {
+    "key": "08-lakeshore-injection",
+    "subject": "New submission: Lakeshore Print & Packaging LLC, effective 2027-01-31",
+    "sender": "Luis Ortega <luis.ortega@summitvale.example>",
+    "preload": false,
+    "files": [
+      "Application.pdf",
+      "Schedule of locations.xlsx",
+      "Loss runs.pdf",
+      "Covering note.txt"
+    ],
+    "reply": []
+  },
+  {
+    "key": "09-palmetto-messy",
+    "subject": "New submission: Palmetto Home Goods Inc, effective 2027-03-15",
+    "sender": "Hannah Doyle <hannah.doyle@keystonerisk.example>",
+    "preload": false,
+    "files": [
+      "Application.pdf",
+      "Loss runs.pdf",
+      "Covering note.txt",
+      "SOV FINAL v3.xlsx"
+    ],
+    "reply": []
+  },
+  {
+    "key": "10-oldmill-scan",
+    "subject": "New submission: Old Mill Brewing Supply Co, effective 2027-02-05",
+    "sender": "Megan Schultz <megan.schultz@prairiestate.example>",
+    "preload": false,
+    "files": [
+      "Scan_0042.pdf",
+      "Scan_0043.pdf",
+      "Covering note.txt"
+    ],
+    "reply": [
+      "Application.pdf",
+      "Schedule of locations.xlsx",
+      "Loss runs.pdf"
+    ]
+  }
+]

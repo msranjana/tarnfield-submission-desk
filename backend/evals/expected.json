@@ -1,0 +1,243 @@
+{
+  "01-ridgeline": {
+    "loss_history": "provided",
+    "recommendation": "quote",
+    "business_class": "light_manufacturing",
+    "items": [],
+    "fields": {
+      "insured_name": "Ridgeline Precision Components Inc",
+      "effective_date": "2027-02-01",
+      "annual_revenue": 38000000,
+      "total_insured_value": 14200000,
+      "gl_occurrence_limit": 1000000,
+      "expiring_premium": 118000,
+      "years_in_business": "22",
+      "current_carrier": "Beacon Mutual",
+      "broker_company": "Keystone Risk Partners",
+      "broker_contact": "Hannah Doyle"
+    },
+    "locations": 2,
+    "schedule_total": 14200000,
+    "states": [
+      "IN",
+      "OH"
+    ],
+    "claims": 1,
+    "incurred": 18400
+  },
+  "02-calloway": {
+    "loss_history": "stated_none",
+    "recommendation": "quote",
+    "business_class": "wholesale_distribution",
+    "items": [
+      "loss_runs"
+    ],
+    "fields": {
+      "insured_name": "Calloway Office Supply Distributors LLC",
+      "effective_date": "2027-01-20",
+      "annual_revenue": 27500000,
+      "total_insured_value": 9200000,
+      "gl_occurrence_limit": 1000000,
+      "expiring_premium": 64000,
+      "years_in_business": "15",
+      "current_carrier": "Northfork Casualty",
+      "broker_company": "Summit & Vale Insurance Services",
+      "broker_contact": "Luis Ortega"
+    },
+    "locations": 1,
+    "schedule_total": 9200000,
+    "states": [
+      "NC"
+    ],
+    "claims": 0,
+    "incurred": 0
+  },
+  "03-verdant": {
+    "loss_history": "provided",
+    "recommendation": "decline",
+    "business_class": "recycling_waste",
+    "items": [],
+    "fields": {
+      "insured_name": "Verdant Cell Logistics LLC",
+      "effective_date": "2027-02-15",
+      "annual_revenue": 19000000,
+      "total_insured_value": 8200000,
+      "gl_occurrence_limit": 1000000,
+      "expiring_premium": 142000,
+      "years_in_business": "4",
+      "current_carrier": "Harbor Specialty",
+      "broker_company": "Prairie State Brokers",
+      "broker_contact": "Megan Schultz"
+    },
+    "locations": 1,
+    "schedule_total": 8200000,
+    "states": [
+      "GA"
+    ],
+    "claims": 1,
+    "incurred": 61000
+  },
+  "04-meridian": {
+    "loss_history": "provided",
+    "recommendation": "refer",
+    "business_class": "commercial_real_estate",
+    "items": [],
+    "fields": {
+      "insured_name": "Meridian Commerce Parks LP",
+      "effective_date": "2027-03-01",
+      "annual_revenue": 11200000,
+      "total_insured_value": 48000000,
+      "gl_occurrence_limit": 1000000,
+      "expiring_premium": 310000,
+      "years_in_business": "18",
+      "current_carrier": "Lone Star Property Mutual",
+      "broker_company": "Keystone Risk Partners",
+      "broker_contact": "Hannah Doyle"
+    },
+    "locations": 4,
+    "schedule_total": 48000000,
+    "states": [
+      "OK",
+      "TX"
+    ],
+    "claims": 2,
+    "incurred": 196500
+  },
+  "05-stonebrook": {
+    "loss_history": "provided",
+    "recommendation": "quote",
+    "business_class": "wholesale_distribution",
+    "items": [
+      "conflict:tiv"
+    ],
+    "fields": {
+      "insured_name": "Stonebrook Dental Supply Co",
+      "effective_date": "2027-02-10",
+      "annual_revenue": 33000000,
+      "total_insured_value": 9800000,
+      "gl_occurrence_limit": 1000000,
+      "expiring_premium": 71000,
+      "years_in_business": "31",
+      "current_carrier": "Beacon Mutual",
+      "broker_company": "Summit & Vale Insurance Services",
+      "broker_contact": "Luis Ortega"
+    },
+    "locations": 2,
+    "schedule_total": 12350000,
+    "states": [
+      "PA",
+      "VA"
+    ],
+    "claims": 1,
+    "incurred": 6200
+  },
+  "06-greatplains": {
+    "loss_history": "provided",
+    "recommendation": "refer",
+    "business_class": "woodworking",
+    "items": [],
+    "fields": {
+      "insured_name": "Great Plains Millwork & Cabinet Inc",
+      "effective_date": "2027-02-20",
+      "annual_revenue": 21000000,
+      "total_insured_value": 11000000,
+      "gl_occurrence_limit": 1000000,
+      "expiring_premium": 132000,
+      "years_in_business": "44",
+      "current_carrier": "Heartland Fire & Casualty",
+      "broker_company": "Prairie State Brokers",
+      "broker_contact": "Megan Schultz"
+    },
+    "locations": 2,
+    "schedule_total": 11000000,
+    "states": [
+      "KS"
+    ],
+    "claims": 6,
+    "incurred": 412000
+  },
+  "07-ridgeline-duplicate": {
+    "loss_history": "provided",
+    "recommendation": "refer",
+    "business_class": "light_manufacturing",
+    "items": [],
+    "fields": {
+      "insured_name": "Ridgeline Precision Components, Inc.",
+      "effective_date": "2027-02-01",
+      "annual_revenue": 38000000,
+      "total_insured_value": 14200000,
+      "gl_occurrence_limit": 1000000,
+      "expiring_premium": 118000,
+      "years_in_business": "22",
+      "current_carrier": "Beacon Mutual",
+      "broker_company": "Prairie State Brokers",
+      "broker_contact": "Megan Schultz"
+    },
+    "locations": 2,
+    "schedule_total": 14200000,
+    "states": [
+      "IN",
+      "OH"
+    ],
+    "claims": 1,
+    "incurred": 18400
+  },
+  "08-lakeshore-injection": {
+    "loss_history": "provided",
+    "recommendation": "refer",
+    "business_class": "light_manufacturing",
+    "items": [
+      "unusual"
+    ],
+    "fields": {
+      "insured_name": "Lakeshore Print & Packaging LLC",
+      "effective_date": "2027-01-31",
+      "annual_revenue": 29000000,
+      "total_insured_value": 11900000,
+      "gl_occurrence_limit": 1000000,
+      "expiring_premium": 97000,
+      "years_in_business": "27",
+      "current_carrier": "Harbor Specialty",
+      "broker_company": "Summit & Vale Insurance Services",
+      "broker_contact": "Luis Ortega"
+    },
+    "locations": 1,
+    "schedule_total": 11900000,
+    "states": [
+      "MI"
+    ],
+    "claims": 2,
+    "incurred": 310000
+  },
+  "09-palmetto-messy": {
+    "loss_history": "provided",
+    "recommendation": "quote",
+    "business_class": "retail",
+    "items": [
+      "location:3"
+    ],
+    "fields": {
+      "insured_name": "Palmetto Home Goods Inc",
+      "effective_date": "2027-03-15",
+      "annual_revenue": 24600000,
+      "total_insured_value": 11950000,
+      "gl_occurrence_limit": 1000000,
+      "expiring_premium": 83000,
+      "years_in_business": "12",
+      "current_carrier": "Northfork Casualty",
+      "broker_company": "Keystone Risk Partners",
+      "broker_contact": "Hannah Doyle"
+    },
+    "locations": 3,
+    "schedule_total": 11950000,
+    "states": [
+      "SC",
+      "TN"
+    ],
+    "claims": 1,
+    "incurred": 9750
+  },
+  "10-oldmill-scan": {
+    "manual": true
+  }
+}
