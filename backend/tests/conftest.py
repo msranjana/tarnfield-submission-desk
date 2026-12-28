@@ -5,13 +5,13 @@ from pathlib import Path
 os.environ["DATABASE_URL"] = "sqlite:///" + (Path(tempfile.mkdtemp()) / "test.db").as_posix()
 os.environ["LYZR_API_KEY"] = ""
 os.environ["SEED_ON_START"] = "0"
-os.environ["ACCESS_CODE"] = "letmein"
+os.environ["DEMO_PASSWORD"] = "letmein"
 
 import generate
 import pytest
 from fastapi.testclient import TestClient
 
-from app import inbox, main, worker
+from app import auth, inbox, main, worker
 from app.agents import lyzr_client
 from app.models import Job, Session
 
@@ -75,10 +75,9 @@ def agents(monkeypatch):
 class Desk:
     def __init__(self, client, agents):
         self.client, self.agents = client, agents
-        client.post("/api/enter", json={"code": "letmein"})
 
     def as_(self, who):
-        assert self.client.post("/api/persona", json={"id": who}).status_code == 200
+        assert self.client.post("/api/signin", json={"email": auth.PERSONAS[who]["email"], "password": "letmein"}).status_code == 200
         return self.client
 
     def work(self):

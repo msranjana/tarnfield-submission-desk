@@ -2,7 +2,7 @@
 
 Agents read each broker submission, prove what they found, check it against the appetite guide and suggest an outcome. A person settles what is missing, and a person makes every decision to quote, decline or refer. Every step is on a record that can be exported for audit.
 
-**Live site:** https://tarnfield-desk.onrender.com (access code sent separately). It runs on a free host that sleeps when idle, so the first visit can take a minute or more.
+**Live site:** https://tarnfield-desk.onrender.com (pick a portal, then "Use a demo account"; no code needed). It runs on a free host that sleeps when idle, so the first visit can take a minute or more.
 
 Tarnfield Commercial Insurance is fictional. All submissions, people and systems here are invented.
 
@@ -55,7 +55,7 @@ If Lyzr fails twice, or files cannot be read, the submission goes to a person wi
 - **When the stated total and the location schedule disagree,** the higher figure is used until a person settles it.
 - **When two brokers send the same business,** the first one received has priority.
 - **Stand-ins:** the inbox, policy system and hazard grades are simulated. Emails are recorded but not delivered.
-- **Persona picker:** this replaces single sign-on for the demonstration. Permissions are still enforced on the server.
+- **Demo accounts:** these replace single sign-on for the demonstration. Each role has its own portal, and the shared password is shown on the sign-in page, so anyone with the link can use the site. Permissions are still enforced on the server, and `DAILY_RUN_CAP` limits what visitors can spend on agent runs.
 
 ## Left out on purpose
 
@@ -86,7 +86,7 @@ You need [uv](https://docs.astral.sh/uv/), Node 22 and a Lyzr API key.
 ```
 cp .env.example .env            # add your LYZR_API_KEY
 cd frontend && npm ci && npm run build && cd ../backend
-uv run uvicorn app.main:app     # http://127.0.0.1:8000, access code: tarnfield
+uv run uvicorn app.main:app     # http://127.0.0.1:8000, password: tarnfield-demo
 ```
 
 The first start puts seven samples through the agents, which uses Lyzr credit. Set `SEED_ON_START=0` to skip that.
@@ -98,9 +98,13 @@ uv run python -m evals.run      # uses Lyzr credit
 
 ## Deploy
 
-[render.yaml](render.yaml) describes one web service and one Postgres database. In Render, create a Blueprint from this repo and enter `LYZR_API_KEY` and `ACCESS_CODE` when asked. Run a single instance, because the job worker runs inside the web process. `DAILY_RUN_CAP` limits agent runs per day.
+[render.yaml](render.yaml) describes one web service and one Postgres database. In Render, create a Blueprint from this repo and enter `LYZR_API_KEY` when asked. Run a single instance, because the job worker runs inside the web process. `DAILY_RUN_CAP` limits agent runs per day.
 
 It uses Render's free plans, which have two limits:
 
 - **The site sleeps** after 15 minutes without visitors. The next visit takes a minute or more to load. Nothing is lost, and interrupted agent work resumes.
 - **The free database expires** 30 days after it is created.
+
+## Credits
+
+Sign-in photo: [Melbourne skyline at sunset](https://commons.wikimedia.org/wiki/File:Melbourne_skyline_at_sunset_(Unsplash).jpg) by Arnaud Mesureur, CC0. Company signs were removed.

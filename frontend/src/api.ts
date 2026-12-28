@@ -1,6 +1,6 @@
 export type Role = 'assistant' | 'underwriter' | 'senior' | 'compliance'
-export type Persona = { id: string; name: string; role: Role; title: string; authority: number }
-export type Me = { entered: boolean; persona: Persona | null; personas: Persona[] }
+export type Persona = { id: string; name: string; role: Role; title: string; authority: number; email: string }
+export type Me = { persona: Persona | null; personas: Persona[]; demo_password: string }
 export type Outcome = 'quote' | 'decline' | 'refer'
 export type Status = 'processing' | 'needs_check' | 'awaiting_broker' | 'ready' | 'referred' | 'manual' | 'decided'
 
@@ -54,7 +54,7 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
   }).catch(() => { throw new Error('The desk could not be reached. Check your connection and try again.') })
   const data = await response.json().catch(() => null)
   if (!response.ok) {
-    if (response.status === 401 && path !== '/enter') window.dispatchEvent(new Event('signed-out'))
+    if (response.status === 401 && path !== '/signin') window.dispatchEvent(new Event('signed-out'))
     throw new Error(typeof data?.detail === 'string' ? data.detail : 'Something in that request was not accepted. Check it and try again.')
   }
   return data
@@ -69,3 +69,10 @@ export function age(iso: string) {
   return minutes < 2880 ? `${Math.floor(minutes / 60)} hr` : `${Math.floor(minutes / 1440)} days`
 }
 export const OUTCOME: Record<Outcome, string> = { quote: 'Quote', decline: 'Decline', refer: 'Refer' }
+
+const asDate = (iso: string) => /^\d{4}-\d\d-\d\d$/.test(iso) ? new Date(iso + 'T00:00:00') : null
+export const day = (iso: string) => asDate(iso)?.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) ?? iso
+export function daysUntil(iso: string) {
+  const d = asDate(iso)
+  return d && Math.ceil((d.getTime() - new Date().setHours(0, 0, 0, 0)) / 86400000)
+}

@@ -33,11 +33,15 @@ def test_only_underwriters_decide(desk, who):
     assert decide(desk.as_(who), id, "decline").status_code == 403
 
 
-def test_no_access_without_code_or_persona(desk):
+def test_no_access_without_signing_in(desk):
     desk.client.cookies.clear()
     assert desk.client.get("/api/queue").status_code == 401
-    assert desk.client.post("/api/persona", json={"id": "grace"}).status_code == 401
-    assert desk.client.post("/api/enter", json={"code": "wrong"}).status_code == 401
+    for email, password in [("grace.lindholm@tarnfield.example", "wrong"), ("nobody@tarnfield.example", "letmein")]:
+        assert desk.client.post("/api/signin", json={"email": email, "password": password}).status_code == 401
+    assert desk.client.get("/api/queue").status_code == 401
+    assert desk.as_("grace").get("/api/queue").status_code == 200
+    desk.client.post("/api/signout", json={})
+    assert desk.client.get("/api/queue").status_code == 401
     desk.client.cookies.set("tarnfield_session", "forged.value")
     assert desk.client.get("/api/queue").status_code == 401
 

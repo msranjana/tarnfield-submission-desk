@@ -55,43 +55,31 @@ def load(db, id: int, *statuses: str) -> Submission:
 
 # ---------- Access ----------
 
-class Code(BaseModel):
-    code: str = Field(max_length=100)
+class SignIn(BaseModel):
+    email: str = Field(max_length=200)
+    password: str = Field(max_length=200)
+    remember: bool = False
 
 
-class Persona(BaseModel):
-    id: str
+@app.post("/api/signin")
+def sign_in(body: SignIn, response: Response):
+    persona = auth.sign_in(body.email, body.password)
+    if not persona:
+        raise HTTPException(401, "That email and password do not match an account")
+    auth.write(response, {"persona": persona["id"]}, body.remember)
+    return persona
 
 
-_failures: dict[str, list[float]] = {}
-
-
-@app.post("/api/enter")
-def enter(body: Code, request: Request, response: Response):
-    ip = request.client.host if request.client else ""
-    recent = [t for t in _failures.get(ip, []) if t > time.time() - 300]
-    if len(recent) >= 10:
-        raise HTTPException(429, "Too many attempts. Try again in five minutes.")
-    if not auth.check_code(body.code):
-        _failures[ip] = recent + [time.time()]
-        raise HTTPException(401, "That code is not right")
-    auth.write(response, {"ok": True})
+@app.post("/api/signout")
+def sign_out(response: Response):
+    response.delete_cookie(auth.COOKIE)
     return {"ok": True}
 
 
 @app.get("/api/me")
 def me(request: Request):
-    session = auth.read(request)
-    return {"entered": bool(session.get("ok")), "persona": auth.PERSONAS.get(session.get("persona", "")),
-            "personas": list(auth.PERSONAS.values()) if session.get("ok") else []}
-
-
-@app.post("/api/persona")
-def choose(body: Persona, response: Response, _: dict = Depends(auth.entered)):
-    if body.id not in auth.PERSONAS:
-        raise HTTPException(404, "Unknown person")
-    auth.write(response, {"ok": True, "persona": body.id})
-    return auth.PERSONAS[body.id]
+    return {"persona": auth.PERSONAS.get(auth.read(request).get("persona", "")),
+            "personas": list(auth.PERSONAS.values()), "demo_password": config.DEMO_PASSWORD}
 
 
 # ---------- Views ----------

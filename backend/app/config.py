@@ -9,7 +9,8 @@ load_dotenv(ROOT / ".env")
 
 LYZR_API_KEY = os.getenv("LYZR_API_KEY", "")
 LYZR_MODEL = os.getenv("LYZR_MODEL") or "anthropic/claude-sonnet-4-5"
-ACCESS_CODE = os.getenv("ACCESS_CODE", "tarnfield")
+# Shown on the sign-in page: anyone with the link can use the demo accounts.
+DEMO_PASSWORD = os.getenv("DEMO_PASSWORD") or "tarnfield-demo"
 SESSION_SECRET = os.getenv("SESSION_SECRET", "dev-only-secret")
 # Render provides postgres://; SQLAlchemy needs the driver named.
 DATABASE_URL = (os.getenv("DATABASE_URL") or f"sqlite:///{(ROOT / 'local.db').as_posix()}")

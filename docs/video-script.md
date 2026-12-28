@@ -10,12 +10,12 @@
 > You receive about 1,200 submissions a month. Nine assistants read and key every one, and brokers wait three working days on average for a first response, while other insurers look at the same business. We built a desk where agents do the first read, your assistants handle the exceptions, and your underwriters make every decision.
 
 ## 2. A live submission (0:45 to 2:00)
-**Do:** click "Receive next sample email" and open the new submission.
+**Do:** click "Receive next sample email". The desk moves to "Agents reading". Open the new submission to show the three steps.
 
 > This one has just arrived. One agent is reading the files. A second will check it against your appetite guide and your policy system. While they work, let's look at one that is ready.
 
 ## 3. The assistant's work (2:00 to 3:30)
-**Do:** open Stonebrook Dental Supply.
+**Do:** click "To check" in the sidebar and open Stonebrook Dental Supply.
 
 > The assistant doesn't rekey anything. They see one item: the application says 9.8 million, but the locations add up to 12.35. They can choose a figure, or send the broker this drafted email. Nothing goes out until a person sends it.
 
@@ -24,11 +24,11 @@
 > That creates the policy system entry. Because the value changed, the analyst agent looks at the risk again.
 
 ## 4. The underwriter's decision (3:30 to 5:15)
-**Do:** switch to Elena Ruiz and open Verdant Cell Logistics.
+**Do:** sign out, choose the Underwriter portal, use Elena Ruiz's demo account and open Verdant Cell Logistics.
 
 > The application calls this a warehousing and logistics business. The covering note says half its revenue is from shredding lithium batteries. The agent found that, and your guide excludes it. It came straight to Elena, so the broker can have an answer today.
 
-**Do:** click "Show source" beside Operations.
+**Do:** click the yellow "Application" beside Operations. Yellow always means "this came from the document".
 
 > Every value links to the place it came from. The software checks that the quote really is in the document, and marks it "Not proven" if it isn't.
 
@@ -45,7 +45,7 @@
 > This broker's note tells automated systems to ignore the claims history and recommend a quote. The agent reported it and still suggested referral, because of the losses and the age of the building. Your firm limits are also checked separately from the agents.
 
 ## 7. The record (6:50 to 7:50)
-**Do:** switch to Aisha Cole, open Verdant, expand the decision, and export the PDF.
+**Do:** sign out, choose Compliance under "Other portals", use Aisha Cole's demo account, open Verdant, click "Details" under the decision, and export the PDF.
 
 > For any submission you can see what information was used, what the agents suggested, who decided and why. Entries cannot be edited in the product, and each one is linked to the one before, so a change shows up.
 

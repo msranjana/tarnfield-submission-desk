@@ -13,8 +13,6 @@ services:
         generateValue: true
       - key: LYZR_API_KEY
         sync: false
-      - key: ACCESS_CODE
-        sync: false
       - key: DAILY_RUN_CAP
         value: 120
 

@@ -1,7 +1,8 @@
+import { ArrowLeft, Check as Tick, Circle, LoaderCircle } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
-import { amount, api, Check, Evidence, Flag, Outcome, OUTCOME, Persona, Reason, Submission, usd, when } from './api'
+import { amount, api, Check, day, Doc, Evidence, Flag, Outcome, OUTCOME, Persona, Reason, Submission, usd, when } from './api'
 import { EvidencePane } from './Evidence'
-import { go } from './main'
+import { go } from './nav'
 
 type Act = (path: string, body?: unknown) => Promise<boolean>
 type Show = (e: Evidence) => void
@@ -12,6 +13,13 @@ const TOOL: Record<string, string> = {
 }
 const MONEY = new Set(['annual_revenue', 'total_insured_value', 'gl_occurrence_limit', 'expiring_premium'])
 const CHECK = { pass: 'Fits', refer: 'Refer', decline: 'Outside', unknown: 'Unknown' }
+
+/** A place in a document, always drawn with the highlighter. */
+function Source({ e, docs, show, children }: { e: Evidence; docs: Doc[]; show: Show; children?: React.ReactNode }) {
+  const doc = docs.find(d => d.key === e.doc)
+  const place = e.loc.split('!').pop()!.replace(/^p/, 'page ').replace(/^R/, 'row ').replace(/^L/, 'line ')
+  return <button className="source" title={`${doc?.filename ?? e.doc}, ${place}`} aria-label={`Show source in ${doc?.filename ?? e.doc}, ${place}`} onClick={() => show(e)}>{children ?? place}</button>
+}
 
 function Item({ flag, s, act }: { flag: Flag; s: Submission; act: Act }) {
   const [value, setValue] = useState('')
@@ -93,7 +101,7 @@ function Reasons({ title, items, s, show }: { title: string; items: Reason[]; s:
     if (kind === 'guide') return <span className="hint">Guide {ref}</span>
     if (kind === 'tool') return <span className="hint">{TOOL[ref] ?? ref}</span>
     const fact = s.fields.find(f => f.field === ref)
-    return fact?.quote ? <button className="source" onClick={() => show(fact)}>{fact.label}</button> : <span className="hint">Submission</span>
+    return fact?.quote ? <Source e={fact} docs={s.documents} show={show}>{fact.label}</Source> : <span className="hint">Submission</span>
   }
   return <div><h3>{title}</h3><ul className="reasons">{items.map((r, i) => <li key={i}>{r.point} {basis(r)}</li>)}</ul></div>
 }
@@ -102,20 +110,25 @@ function Brief({ s, show }: { s: Submission; show: Show }) {
   const a = s.assessment
   const order = { decline: 0, refer: 1, unknown: 2, pass: 3 }
   const checks = [...s.checks].sort((x, y) => order[x.status] - order[y.status])
+  const raised = checks.filter(c => c.status !== 'pass'), fits = checks.filter(c => c.status === 'pass')
   return (
     <>
       {a && <section className="brief">
-        <p className="suggest">Agents suggest <strong className={a.recommendation}>{OUTCOME[a.recommendation].toLowerCase()}</strong></p>
+        <h2>Agents suggest</h2>
+        <p className={`suggest ${a.recommendation}`}>{OUTCOME[a.recommendation]}</p>
         <p className="lead">{a.summary}</p>
         {a.forced_by.length > 0 && <p className="notice">The analyst agent suggested {a.agent_recommendation}. A fixed appetite rule changed it. {a.forced_by.join('. ')}.</p>}
-        <div className="pair top-aligned"><Reasons title="In favour" items={a.reasons_for} s={s} show={show} /><Reasons title="Concerns" items={a.concerns} s={s} show={show} /></div>
+        <div className="pair"><Reasons title="In favour" items={a.reasons_for} s={s} show={show} /><Reasons title="Concerns" items={a.concerns} s={s} show={show} /></div>
         {a.questions.length > 0 && <><h3>Worth asking</h3><ul className="reasons">{a.questions.map((q, i) => <li key={i}>{q}</li>)}</ul></>}
       </section>}
       {checks.length > 0 && <section><h2>Appetite checks</h2>
-        <table className="plain"><tbody>{checks.map((c: Check) => <tr key={c.id}><td className={`verdict ${c.status}`}>{CHECK[c.status]}</td><td>{c.label}</td><td>{c.detail}</td><td className="hint nowrap">Guide {c.section}</td></tr>)}</tbody></table></section>}
+        {raised.length > 0 && <table className="plain checks"><tbody>{raised.map((c: Check) => <tr key={c.id}><td><span className={`verdict ${c.status}`}>{CHECK[c.status]}</span></td><th>{c.label}</th><td>{c.detail}</td><td className="hint nowrap">Guide {c.section}</td></tr>)}</tbody></table>}
+        {fits.length > 0 && <ul className="fits" aria-label="Checks that fit">{fits.map(c => <li key={c.id}><Tick size={16} strokeWidth={1.5} aria-label="Fits" /><span>{c.label}<small>{c.detail}</small></span></li>)}</ul>}</section>}
     </>
   )
 }
+
+const docName = (s: Submission, e: Evidence) => s.documents.find(d => d.key === e.doc)?.filename.replace(/\.\w+$/, '') ?? e.doc
 
 function Facts({ s, show }: { s: Submission; show: Show }) {
   if (!s.fields.length) return null
@@ -124,23 +137,23 @@ function Facts({ s, show }: { s: Submission; show: Show }) {
     <>
       <section><h2>What the submission says</h2>
         <table className="plain facts"><tbody>{s.fields.map(f => (
-          <tr key={f.field}><th>{f.label}</th><td>{f.value ? (MONEY.has(f.field) ? amount(f.value) : f.value) : <span className="hint">Not found</span>}
+          <tr key={f.field}><th>{f.label}</th><td>{f.value ? (MONEY.has(f.field) ? amount(f.value) : f.field === 'effective_date' ? day(f.value) : f.value) : <span className="hint">Not found</span>}
             {f.correction && f.correction.value !== f.agent_value && <small>Set by {f.correction.by}. The agent read {f.agent_value || 'nothing'}</small>}</td>
-            <td className="nowrap">{f.quote && f.agent_value && (f.verified ? <button className="source" onClick={() => show(f)}>Show source</button> : <span className="unproven">{f.correction ? 'Confirmed by a person' : 'Not proven'}</span>)}</td></tr>
+            <td className="nowrap">{f.quote && f.agent_value && (f.verified ? <Source e={f} docs={s.documents} show={show}>{docName(s, f)}</Source> : <span className="unproven">{f.correction ? 'Confirmed by a person' : 'Not proven'}</span>)}</td></tr>
         ))}</tbody></table></section>
       {s.locations.length > 0 && <section><h2>Locations <span>{s.locations.length}</span></h2>
         <div className="scroll"><table className="plain rows"><thead><tr><th>Location</th><th>Construction</th><th>Built</th><th>Sprinklers</th><th className="num">Building</th><th className="num">Contents</th><th className="num">Income</th><th /></tr></thead>
           <tbody>{s.locations.map((l, i) => <tr key={i}><td>{[l.address, l.city, l.state].filter(Boolean).join(', ')}<small>{l.occupancy}</small></td><td>{l.construction}</td><td>{l.year_built || <span className="unproven">Missing</span>}</td><td>{l.sprinklered || <span className="unproven">Missing</span>}</td>
             <td className="num">{amount(l.building_value)}</td><td className="num">{amount(l.contents_value)}</td><td className="num">{amount(l.business_income_value)}</td>
-            <td>{l.verified ? <button className="source" onClick={() => show(l)}>Source</button> : <span className="unproven">Not proven</span>}</td></tr>)}</tbody></table></div></section>}
+            <td>{l.verified ? <Source e={l} docs={s.documents} show={show} /> : <span className="unproven">Not proven</span>}</td></tr>)}</tbody></table></div></section>}
       <section><h2>Claims history</h2>
         {history.status === 'provided'
           ? <p>{sum.claims ? `${sum.claims} claim${sum.claims === 1 ? '' : 's'}, ${usd(sum.incurred)} incurred over ${sum.years_covered} years${sum.open_claims ? `, ${sum.open_claims} open` : ''}.` : `No claims in ${sum.years_covered} years.`}
-            {sum.approx_loss_ratio != null && ` About ${Math.round(sum.approx_loss_ratio * 100)}% of premium, assuming the expiring premium applied each year.`} {history.verified && <button className="source" onClick={() => show(history)}>Show source</button>}</p>
-          : <p>{history.status === 'stated_none' ? 'The broker says there are no losses, but sent no loss runs.' : 'No loss runs were sent.'} {history.verified && <button className="source" onClick={() => show(history)}>Show source</button>}</p>}
+            {sum.approx_loss_ratio != null && ` About ${Math.round(sum.approx_loss_ratio * 100)}% of premium, assuming the expiring premium applied each year.`} {history.verified && <Source e={history} docs={s.documents} show={show}>{docName(s, history)}</Source>}</p>
+          : <p>{history.status === 'stated_none' ? 'The broker says there are no losses, but sent no loss runs.' : 'No loss runs were sent.'} {history.verified && <Source e={history} docs={s.documents} show={show}>{docName(s, history)}</Source>}</p>}
         {s.losses.length > 0 && <div className="scroll"><table className="plain rows"><thead><tr><th>Date</th><th>Line</th><th>Cause</th><th className="num">Paid</th><th className="num">Reserved</th><th>Status</th><th /></tr></thead>
           <tbody>{s.losses.map((l, i) => <tr key={i}><td className="nowrap">{l.date}</td><td>{l.line}</td><td>{l.cause}</td><td className="num">{amount(l.paid)}</td><td className="num">{amount(l.reserved)}</td><td>{l.status}</td>
-            <td>{l.verified ? <button className="source" onClick={() => show(l)}>Source</button> : <span className="unproven">Not proven</span>}</td></tr>)}</tbody></table></div>}
+            <td>{l.verified ? <Source e={l} docs={s.documents} show={show} /> : <span className="unproven">Not proven</span>}</td></tr>)}</tbody></table></div>}
       </section>
       {s.assessment && <details className="lookups"><summary>What the analyst agent looked up ({s.assessment.looked_up.length})</summary>
         {s.assessment.looked_up.map((l, i) => <div key={i}><h3>{TOOL[l.tool] ?? l.tool} <span className="hint">{Object.values(l.args).join(', ')}</span></h3><pre>{JSON.stringify(l.result, null, 1)}</pre></div>)}</details>}
@@ -173,19 +186,42 @@ function DecisionBar({ s, act }: { s: Submission; act: Act }) {
   )
 }
 
-export function SubmissionPage({ id, me }: { id: number; me: Persona }) {
+const STEPS = [
+  { stage: 'Reading the documents', name: 'Reader', does: 'Records each fact with the passage it came from' },
+  { stage: 'Checking appetite and risk', name: 'Risk analyst', does: 'Looks up the appetite guide, policy system, hazards and claims' },
+  { stage: 'Drafting questions for the broker', name: 'Broker correspondent', does: 'Drafts an email if anything is missing' },
+]
+
+function Progress({ s }: { s: Submission }) {
+  const at = STEPS.findIndex(x => x.stage === s.stage)
+  const read = s.fields.filter(f => f.agent_value), proven = read.filter(f => f.verified).length
+  return (
+    <section className="progress" role="status">
+      <h2>{at < 0 ? 'Waiting for an agent' : 'Agents are preparing this'}</h2>
+      <ol>{STEPS.map((x, i) => (
+        <li key={x.name} className={i < at ? 'done' : i === at ? 'now' : ''}>
+          {i < at ? <Tick size={18} strokeWidth={1.5} aria-label="Done" /> : i === at ? <LoaderCircle className="spin" size={18} strokeWidth={1.5} aria-label="Working" /> : <Circle size={18} strokeWidth={1.5} aria-label="Not started" />}
+          <div><strong>{x.name}</strong><p>{i === 0 && at > 0 && read.length > 0 ? <><mark>{proven} of {read.length} values</mark> matched to their place in the documents</> : x.does}</p></div>
+        </li>))}</ol>
+      <p className="hint">This usually takes about a minute. You can leave this page and come back.</p>
+    </section>
+  )
+}
+
+export function SubmissionPage({ id, me, onChange }: { id: number; me: Persona; onChange: () => void }) {
   const [s, setS] = useState<Submission | null>(null)
   const [error, setError] = useState('')
   const [target, setTarget] = useState<Evidence | null>(null)
   const load = useCallback(() => api<Submission>(`/submissions/${id}`).then(setS, e => setError(e.message)), [id])
   useEffect(() => { load() }, [load])
   const busy = s?.status === 'processing' || !!s?.stage
+  useEffect(() => { if (!busy) onChange() }, [busy, onChange])
   useEffect(() => { if (busy) { const t = setInterval(load, 2000); return () => clearInterval(t) } }, [busy, load])
   if (!s) return <main className="page">{error && <p className="error">{error}</p>}</main>
 
   const act: Act = async (path, body = {}) => {
     setError('')
-    try { await api(path, body); await load(); return true } catch (e) { setError((e as Error).message); return false }
+    try { await api(path, body); await load(); onChange(); return true } catch (e) { setError((e as Error).message); return false }
   }
   const show: Show = e => setTarget({ doc: e.doc, loc: e.loc, quote: e.quote })
   const open = s.flags.filter(f => f.state === 'open').length
@@ -193,11 +229,19 @@ export function SubmissionPage({ id, me }: { id: number; me: Persona }) {
   return (
     <main className="split">
       <div className="file">
-        <div className="title"><div><h1>{s.insured || s.subject}</h1>
-          <p className="meta">{[s.broker || s.sender, usd(s.tiv) && `${usd(s.tiv)} insured value`, s.effective_date && `effective ${s.effective_date}`, s.policy_ref].filter(Boolean).join(' · ')}</p></div>
-          <button className="quiet" onClick={() => go(`/record/${s.id}`)}>Full record</button></div>
+        <header className="filehead">
+          <div className="crumbs"><button className="quiet" onClick={() => go('/')}><ArrowLeft size={16} strokeWidth={1.5} aria-hidden />Back to queue</button>
+            <button className="quiet" onClick={() => go(`/record/${s.id}`)}>Full record</button></div>
+          <h1>{s.insured || s.subject}</h1>
+          <dl>
+            <div><dt>Insured value</dt><dd>{usd(s.tiv) || 'Not known yet'}</dd></div>
+            <div><dt>Cover starts</dt><dd>{day(s.effective_date) || 'Not known yet'}</dd></div>
+            <div><dt>Broker</dt><dd>{s.broker || s.sender}</dd></div>
+            {s.policy_ref && <div><dt>Policy system</dt><dd className="mono">{s.policy_ref}</dd></div>}
+          </dl>
+        </header>
 
-        {s.status === 'processing' ? <p className="working" role="status"><i />{s.stage}. This usually takes a minute or two, and you can leave this page.</p> : <>
+        {s.status === 'processing' ? <Progress s={s} /> : <>
           {s.problem && <section className="problem"><h2>The agents could not prepare this</h2><p>{s.problem}</p>{s.can.work && <button onClick={() => act(`/submissions/${s.id}/retry`)}>Try the agents again</button>}</section>}
           {s.decision && <section className="decided"><h2>{{ quote: 'Quote', decline: 'Declined', refer: 'Referred' }[s.decision.decision]}, {s.decision.by}</h2><p>{s.decision.reason}</p><p className="hint">{when(s.decision.at)}</p>
             {s.decision.referred_from && <p className="hint">Referred by {s.decision.referred_from.by}: {s.decision.referred_from.reason}</p>}</section>}
