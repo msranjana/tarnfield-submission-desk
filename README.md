@@ -97,3 +97,8 @@ uv run python -m evals.run      # uses Lyzr credit
 ## Deploy
 
 [render.yaml](render.yaml) describes one web service and one Postgres database. In Render, create a Blueprint from this repo and enter `LYZR_API_KEY` and `ACCESS_CODE` when asked. Run a single instance, because the job worker runs inside the web process. `DAILY_RUN_CAP` limits agent runs per day.
+
+It uses Render's free plans, which have two limits:
+
+- **The site sleeps** after 15 minutes without visitors. The next visit takes a minute or more to load. Nothing is lost, and interrupted agent work resumes.
+- **The free database expires** 30 days after it is created.

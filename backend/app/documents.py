@@ -123,7 +123,7 @@ def render_page(content: bytes, page: int) -> bytes:
     finally:
         pdf.close()
     buffer = io.BytesIO()
-    image.save(buffer, "PNG", optimize=True)
+    image.save(buffer, "PNG", compress_level=3)    # quick: the free host has little CPU
     return buffer.getvalue()
 
 

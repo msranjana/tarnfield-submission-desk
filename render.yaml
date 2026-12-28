@@ -2,7 +2,7 @@ services:
   - type: web
     name: tarnfield-desk
     runtime: docker
-    plan: 0.5c-512mb
+    plan: free
     healthCheckPath: /health
     envVars:
       - key: PORT

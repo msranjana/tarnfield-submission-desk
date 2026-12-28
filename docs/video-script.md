@@ -2,7 +2,7 @@
 
 **Audience:** Chief Underwriting Officer, Compliance lead, two underwriters. **Target:** about 8 minutes, with a limit of 10.
 
-**Before recording:** open the deployed link and check that the seven samples have been prepared. Leave Lakeshore, the eighth sample, unreceived so you can bring it in live. Have the assistant's queue open.
+**Before recording:** open the deployed link a few minutes early, because the free host takes a minute or more to wake, and check that the seven samples have been prepared. Leave Lakeshore, the eighth sample, unreceived so you can bring it in live. Have the assistant's queue open.
 
 ## 1. The problem (0:00 to 0:45)
 **Show:** the assistant's queue.
