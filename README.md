@@ -2,6 +2,8 @@
 
 Agents read each broker submission, prove what they found, check it against the appetite guide and suggest an outcome. A person settles what is missing, and a person makes every decision to quote, decline or refer. Every step is on a record that can be exported for audit.
 
+**Live site:** https://tarnfield-desk.onrender.com (access code sent separately). It runs on a free host that sleeps when idle, so the first visit can take a minute or more.
+
 Tarnfield Commercial Insurance is fictional. All submissions, people and systems here are invented.
 
 ## How it works

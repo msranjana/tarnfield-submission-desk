@@ -68,6 +68,7 @@ def test_referral_goes_to_senior(desk):
     client = desk.as_("grace")
     assert decide(client, id, "refer").status_code == 403
     r = decide(client, id, "quote").json()
+    assert r["decision"]["differs"] is False     # the agents suggested referral, and it was referred
     assert r["decision"]["by"] == "Grace Lindholm" and r["decision"]["referred_from"]["by"] == "Elena Ruiz"
 
 

@@ -56,7 +56,7 @@ def pdf(record: dict) -> bytes:
         rec = d.get("recommendation")
         out += [P(f"{d['decision'].capitalize()} by {d['by']} ({d['title']}) on {d['at'][:16].replace('T', ' ')} UTC."),
                 P(f"Reason: {d['reason']}"),
-                P(f"Recommendation at the time: {rec or 'none'}." + (" The decision differs from it." if rec and rec != d["decision"] else ""))]
+                P(f"Recommendation at the time: {rec or 'none'}." + (" The decision differs from it." if d.get("differs", bool(rec) and rec != d["decision"]) else ""))]
     else:
         out.append(P("No decision yet."))
 

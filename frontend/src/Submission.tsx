@@ -163,7 +163,7 @@ function DecisionBar({ s, act }: { s: Submission; act: Act }) {
         {block && <span className="hint">You cannot quote this. {block}.</span>}
       </div>
       {choice && <form onSubmit={e => { e.preventDefault(); act(`/submissions/${s.id}/decision`, { decision: choice, reason }) }}>
-        <label>{suggested && suggested !== choice ? `The agents suggested ${suggested}. Why ${choice}?` : `Why ${choice}?`}
+        <label>{suggested && suggested !== choice && s.status !== 'referred' ? `The agents suggested ${suggested}. Why ${choice}?` : `Why ${choice}?`}
           <textarea autoFocus rows={3} value={reason} onChange={e => setReason(e.target.value)} placeholder="Your reason goes on the permanent record" /></label>
         {waiting.length > 0 && <p className="hint">Not settled: {waiting.map(f => f.label).join(', ')}</p>}
         <div className="actions"><button className="primary" disabled={reason.trim().length < 15}>{{ quote: 'Record decision to quote', decline: 'Record decline', refer: 'Refer to a senior underwriter' }[choice]}</button>

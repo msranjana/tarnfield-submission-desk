@@ -435,14 +435,16 @@ def decide(id: int, body: Decision, db=Depends(database), persona: dict = Depend
     if body.decision == "quote" and (blocked := quote_block(s, persona)):
         raise HTTPException(403, blocked)
     recommended = (s.assessment or {}).get("recommendation")
-    s.decision = {"decision": body.decision, "reason": reason, "by": persona["name"], "title": persona["title"],
+    # A senior deciding a file the agents wanted referred has followed the suggestion, not gone against it.
+    followed = recommended == "refer" and s.status == "referred"
+    differs = bool(recommended) and recommended != body.decision and not followed
+    s.decision = {"decision": body.decision, "differs": differs, "reason": reason, "by": persona["name"], "title": persona["title"],
                   "at": now().isoformat() + "Z", "recommendation": recommended,
                   "referred_from": s.decision if s.status == "referred" else None}
     s.status = "referred" if body.decision == "refer" else "decided"
     if s.status == "decided":
         s.first_response_at = s.first_response_at or now()
     _policy_entry(db, s, {"quote": "Approved to quote", "decline": "Declined", "refer": "Referred"}[body.decision])
-    differs = bool(recommended) and recommended != body.decision
     audit.record(db, s.id, persona["name"], persona["title"], "decision",
                  f"{ {'quote': 'Decided to quote', 'decline': 'Declined', 'refer': 'Referred to a senior underwriter'}[body.decision]}. {reason}",
                  {"decision": s.decision, "differs_from_recommendation": differs, "authority": persona["authority"],
