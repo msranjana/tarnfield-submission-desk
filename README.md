@@ -71,7 +71,7 @@ Latest full run, 28 December 2026, using `anthropic/claude-sonnet-4-5` through L
 | Values matched to their source in the document | 141 of 141 |
 | Analyst's suggestion right before any rule was applied | 9 of 9 |
 | Unreadable scan passed to a person | 1 of 1 |
-| Typical time: reader, analyst, correspondent | 11 s, 25 s, 3 s |
+| Typical time: reader, analyst, correspondent | 13 s, 25 s, 3 s |
 
 **How far to trust this.** The samples are few, invented by us, and share similar layouts. The run before this one scored 180 of 181, and the instructions were adjusted after reading its output, so this is not an independent test. Real broker files will be harder. Before any live use, Tarnfield should run a few hundred past submissions through the agents and compare the results with what its underwriters decided.
 
