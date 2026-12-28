@@ -110,6 +110,21 @@ def test_highlight_finds_the_words():
     assert documents.highlight(content, 1, "not on this page") == []
 
 
+def test_wrapped_table_cell_stays_in_its_row():
+    from app import inbox
+    content = inbox.sample_files("01-ridgeline", ["Loss runs.pdf"])[0][1]
+    row = "2024-03-14 | Property | Water damage from a burst sprinkler pipe | $18,400 | $0 | Closed"
+    assert row in documents.parse("l.pdf", content)["segments"][0]["text"]
+    assert documents.highlight(content, 1, row)
+
+
+def test_missing_loss_runs_are_not_reported_as_zero_claims():
+    x = read("01-ridgeline")
+    x["losses"], x["loss_history"] = [], {"status": "stated_none", "years_covered": "", "verified": False}
+    assert facts.losses(x, {})["claims"] is None and facts.losses(x, {})["incurred"] is None
+    assert status(rules.appetite_checks(x, {}))["losses"] == "unknown"
+
+
 def test_stand_ins():
     assert data.name_key("Ridgeline Precision Components, Inc.") == data.name_key("Ridgeline Precision Components Inc")
     assert data.search_guide("lithium battery recycling")[0]["id"] == "2.3"

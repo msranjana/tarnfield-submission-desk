@@ -123,8 +123,8 @@ def open_items(x: dict, corrections: dict, documents: list[dict]) -> list[dict]:
         years = int(facts.money(history["years_covered"]) or 0)
         if history["status"] != "provided":
             add("loss_runs", "missing", "loss_runs", "Carrier loss runs",
-                "The broker says there are no losses, but sent no loss runs" if history["status"] == "stated_none"
-                else "No loss runs were sent")
+                f"The broker says there are no losses, but sent no loss runs. Carrier loss runs for the last {L['loss_run_years']} years are needed" if history["status"] == "stated_none"
+                else f"No loss runs were sent. Carrier loss runs for the last {L['loss_run_years']} years are needed")
         elif not history["verified"]:
             add("loss_runs", "unverified", "loss_runs", "Carrier loss runs",
                 "The agent found loss runs, but its quote was not found in the document")
@@ -137,7 +137,7 @@ def open_items(x: dict, corrections: dict, documents: list[dict]) -> list[dict]:
     for n, l in enumerate(x["locations"], 1):
         gaps = [name for key, name in (("year_built", "year built"), ("construction", "construction"),
                                        ("sprinklered", "sprinklers")) if not l[key].strip()]
-        place = ", ".join(p for p in (l["address"], l["city"]) if p) or f"Location {n}"
+        place = ", ".join(p for p in (l["address"], l["city"] if l["city"].lower() not in l["address"].lower() else "") if p) or f"Location {n}"
         if gaps:
             add(f"location:{n}", "missing", None, place, f"Missing {', '.join(gaps)}")
         elif not l["verified"]:

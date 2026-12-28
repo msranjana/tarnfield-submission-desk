@@ -98,7 +98,7 @@ def analyse(submission_id: int) -> None:
     for reason in a["reasons_for"] + a["concerns"]:
         kind, _, ref = reason["basis"].partition(":")
         reason["basis_ok"] = ((kind == "guide" and ref in sections) or (kind == "tool" and ref in used)
-                              or (kind == "fact" and ref.split(".")[0].split("[")[0] in {*facts.FIELDS, "locations", "losses", "loss_history", "claims", "insured_value_used"}))
+                              or (kind == "fact" and ref.split(".")[0].split("[")[0] in {*facts.FIELDS, "locations", "losses", "loss_history", "claims", "insured_value_used", "documents"}))
     a |= {"agent_recommendation": a["recommendation"], "recommendation": recommendation, "forced_by": forced_by,
           "guide_version": rules.GUIDE["version"], "run_id": run["run_id"],
           "based_on": {k: v["value"] for k, v in corrections.items() if k in facts.MATERIAL},

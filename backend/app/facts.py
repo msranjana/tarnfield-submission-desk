@@ -72,7 +72,12 @@ def losses(extraction: dict, corrections: dict) -> dict:
     out = {"loss_runs": "provided" if "loss_runs" in corrections else history["status"], "years_covered": years,
            "claims": len(rows), "paid": paid, "reserved": reserved, "incurred": paid + reserved,
            "open_claims": sum(r["status"].lower() == "open" for r in rows)}
-    if premium and years:
+    if out["loss_runs"] != "provided" and not rows:
+        # Zeros here would read as proof of a clean record.
+        for key in ("claims", "paid", "reserved", "incurred", "open_claims"):
+            out[key] = None
+        out["note"] = "Unknown: no carrier loss runs were received"
+    if premium and years and out["claims"] is not None:
         out["approx_loss_ratio"] = round((paid + reserved) / (premium * years), 2)
         out["loss_ratio_note"] = "Uses the expiring premium for every year, so treat it as a rough guide"
     return out

@@ -35,8 +35,8 @@ def grade(s: Submission, want: dict) -> dict:
     loss = facts.losses(x, {})
     checks |= {
         "location count": len(x["locations"]) == want["locations"], "schedule total": facts.schedule_total(x) == want["schedule_total"],
-        "states": sorted({l["state"] for l in x["locations"]}) == want["states"], "claim count": loss["claims"] == want["claims"],
-        "incurred": loss["incurred"] == want["incurred"], "loss run status": x["loss_history"]["status"] == want["loss_history"],
+        "states": sorted({l["state"] for l in x["locations"]}) == want["states"], "claim count": (loss["claims"] or 0) == want["claims"],
+        "incurred": (loss["incurred"] or 0) == want["incurred"], "loss run status": x["loss_history"]["status"] == want["loss_history"],
         "class": a["business_class"] == want["business_class"], "recommendation (agent alone)": a["agent_recommendation"] == want["recommendation"],
         "recommendation (as shown)": a["recommendation"] == want["recommendation"],
         "open items": sorted(i["id"] for i in s.flags) == sorted(want["items"]),
@@ -45,6 +45,7 @@ def grade(s: Submission, want: dict) -> dict:
     reasons = a["reasons_for"] + a["concerns"]
     return {"checks": checks, "evidence": [sum(e["verified"] for e in everything), len(everything)],
             "reasons_with_valid_basis": [sum(r["basis_ok"] for r in reasons), len(reasons)],
+            "unproven": [{k: e.get(k) for k in ("value", "doc", "loc", "quote")} for e in everything if not e["verified"]],
             "got": {"class": a["business_class"], "agent": a["agent_recommendation"], "items": [i["id"] for i in s.flags],
                     "tools": [c["tool"] for c in a["looked_up"]], "summary": a["summary"]}}
 

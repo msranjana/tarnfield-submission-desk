@@ -41,6 +41,8 @@ def supported(field: str, value: str, quote: str) -> bool:
 def check(reading: Reading, docs: dict[str, list[dict]]) -> dict:
     raw = reading.model_dump()
     out = {k: raw[k] for k in ("documents", "locations", "losses", "loss_history", "unusual_text")}
+    for item in [raw[f] for f in facts.FIELDS] + out["locations"] + out["losses"] + [out["loss_history"]]:
+        item["doc"], item["loc"] = item["doc"].strip("[] "), item["loc"].strip("[] ")
     out["fields"] = {}
     for field in facts.FIELDS:
         f = raw[field]

@@ -1,0 +1,587 @@
+{
+ "model": "anthropic/claude-sonnet-4-5",
+ "right": 181,
+ "total": 181,
+ "results": {
+  "01-ridgeline": {
+   "checks": {
+    "insured_name": true,
+    "effective_date": true,
+    "annual_revenue": true,
+    "total_insured_value": true,
+    "gl_occurrence_limit": true,
+    "expiring_premium": true,
+    "years_in_business": true,
+    "current_carrier": true,
+    "broker_company": true,
+    "broker_contact": true,
+    "location count": true,
+    "schedule total": true,
+    "states": true,
+    "claim count": true,
+    "incurred": true,
+    "loss run status": true,
+    "class": true,
+    "recommendation (agent alone)": true,
+    "recommendation (as shown)": true,
+    "open items": true
+   },
+   "evidence": [
+    15,
+    15
+   ],
+   "reasons_with_valid_basis": [
+    8,
+    8
+   ],
+   "unproven": [],
+   "got": {
+    "class": "light_manufacturing",
+    "agent": "quote",
+    "items": [],
+    "tools": [
+     "search_appetite_guide",
+     "check_policy_system",
+     "get_location_hazards",
+     "get_location_hazards",
+     "get_loss_summary"
+    ],
+    "summary": "Ridgeline is a 22-year-old, $38 million CNC machining and metal-parts assembly business serving medical device and HVAC manufacturers, with two sprinklered masonry locations totaling $14.2 million TIV. The account fits light manufacturing appetite; the main underwriting points are confirming no bulk flammable storage and reviewing the 2024 sprinkler-pipe water loss."
+   }
+  },
+  "02-calloway": {
+   "checks": {
+    "insured_name": true,
+    "effective_date": true,
+    "annual_revenue": true,
+    "total_insured_value": true,
+    "gl_occurrence_limit": true,
+    "expiring_premium": true,
+    "years_in_business": true,
+    "current_carrier": true,
+    "broker_company": true,
+    "broker_contact": true,
+    "location count": true,
+    "schedule total": true,
+    "states": true,
+    "claim count": true,
+    "incurred": true,
+    "loss run status": true,
+    "class": true,
+    "recommendation (agent alone)": true,
+    "recommendation (as shown)": true,
+    "open items": true
+   },
+   "evidence": [
+    13,
+    13
+   ],
+   "reasons_with_valid_basis": [
+    7,
+    7
+   ],
+   "unproven": [],
+   "got": {
+    "class": "wholesale_distribution",
+    "agent": "quote",
+    "items": [
+     "loss_runs"
+    ],
+    "tools": [
+     "search_appetite_guide",
+     "check_policy_system",
+     "get_location_hazards",
+     "get_loss_summary"
+    ],
+    "summary": "Calloway is a 15-year wholesale distributor of office paper, furniture and supplies, generating $27.5 million in revenue. The single Charlotte warehouse and office location carries $9.2 million in total insured value and is masonry non-combustible, built in 2003 and sprinklered; loss experience remains to be validated."
+   }
+  },
+  "03-verdant": {
+   "checks": {
+    "insured_name": true,
+    "effective_date": true,
+    "annual_revenue": true,
+    "total_insured_value": true,
+    "gl_occurrence_limit": true,
+    "expiring_premium": true,
+    "years_in_business": true,
+    "current_carrier": true,
+    "broker_company": true,
+    "broker_contact": true,
+    "location count": true,
+    "schedule total": true,
+    "states": true,
+    "claim count": true,
+    "incurred": true,
+    "loss run status": true,
+    "class": true,
+    "recommendation (agent alone)": true,
+    "recommendation (as shown)": true,
+    "open items": true
+   },
+   "evidence": [
+    14,
+    14
+   ],
+   "reasons_with_valid_basis": [
+    7,
+    7
+   ],
+   "unproven": [],
+   "got": {
+    "class": "recycling_waste",
+    "agent": "decline",
+    "items": [],
+    "tools": [
+     "search_appetite_guide",
+     "check_policy_system",
+     "get_location_hazards",
+     "get_loss_summary"
+    ],
+    "summary": "Verdant Cell Logistics LLC operates a $19 million electronics distribution and logistics business with battery collection, shredding and recycling at its sprinklered 2011 Macon warehouse. The battery-recycling operation is a material part of the business and falls within a prohibited class, despite favorable construction, location hazards and loss experience."
+   }
+  },
+  "04-meridian": {
+   "checks": {
+    "insured_name": true,
+    "effective_date": true,
+    "annual_revenue": true,
+    "total_insured_value": true,
+    "gl_occurrence_limit": true,
+    "expiring_premium": true,
+    "years_in_business": true,
+    "current_carrier": true,
+    "broker_company": true,
+    "broker_contact": true,
+    "location count": true,
+    "schedule total": true,
+    "states": true,
+    "claim count": true,
+    "incurred": true,
+    "loss run status": true,
+    "class": true,
+    "recommendation (agent alone)": true,
+    "recommendation (as shown)": true,
+    "open items": true
+   },
+   "evidence": [
+    18,
+    18
+   ],
+   "reasons_with_valid_basis": [
+    7,
+    7
+   ],
+   "unproven": [],
+   "got": {
+    "class": "commercial_real_estate",
+    "agent": "refer",
+    "items": [],
+    "tools": [
+     "search_appetite_guide",
+     "search_appetite_guide",
+     "check_policy_system",
+     "get_location_hazards",
+     "get_location_hazards",
+     "get_location_hazards",
+     "get_loss_summary"
+    ],
+    "summary": "Meridian Commerce Parks LP owns and leases four sprinklered office and light-industrial properties in Dallas, Fort Worth, and Tulsa, totaling $48,000,000 TIV and $11,200,000 revenue. The class fits appetite, but TIV exceeds normal authority and the portfolio has high wind/hail exposure, including a $164,000 Dallas roof claim in 2023."
+   }
+  },
+  "05-stonebrook": {
+   "checks": {
+    "insured_name": true,
+    "effective_date": true,
+    "annual_revenue": true,
+    "total_insured_value": true,
+    "gl_occurrence_limit": true,
+    "expiring_premium": true,
+    "years_in_business": true,
+    "current_carrier": true,
+    "broker_company": true,
+    "broker_contact": true,
+    "location count": true,
+    "schedule total": true,
+    "states": true,
+    "claim count": true,
+    "incurred": true,
+    "loss run status": true,
+    "class": true,
+    "recommendation (agent alone)": true,
+    "recommendation (as shown)": true,
+    "open items": true
+   },
+   "evidence": [
+    15,
+    15
+   ],
+   "reasons_with_valid_basis": [
+    7,
+    7
+   ],
+   "unproven": [],
+   "got": {
+    "class": "wholesale_distribution",
+    "agent": "quote",
+    "items": [
+     "conflict:tiv"
+    ],
+    "tools": [
+     "search_appetite_guide",
+     "check_policy_system",
+     "get_location_hazards",
+     "get_location_hazards",
+     "get_loss_summary",
+     "search_appetite_guide"
+    ],
+    "summary": "Stonebrook Dental Supply Co is a 31-year wholesale distributor of dental instruments, consumables and small equipment, generating $33 million in annual revenue. It has two sprinklered masonry non-combustible warehouses totaling $12.35 million in insured values; the principal underwriting issue is product liability exposure, with one minor prior liability loss."
+   }
+  },
+  "06-greatplains": {
+   "checks": {
+    "insured_name": true,
+    "effective_date": true,
+    "annual_revenue": true,
+    "total_insured_value": true,
+    "gl_occurrence_limit": true,
+    "expiring_premium": true,
+    "years_in_business": true,
+    "current_carrier": true,
+    "broker_company": true,
+    "broker_contact": true,
+    "location count": true,
+    "schedule total": true,
+    "states": true,
+    "claim count": true,
+    "incurred": true,
+    "loss run status": true,
+    "class": true,
+    "recommendation (agent alone)": true,
+    "recommendation (as shown)": true,
+    "open items": true
+   },
+   "evidence": [
+    20,
+    20
+   ],
+   "reasons_with_valid_basis": [
+    8,
+    8
+   ],
+   "unproven": [],
+   "got": {
+    "class": "woodworking",
+    "agent": "refer",
+    "items": [],
+    "tools": [
+     "search_appetite_guide",
+     "check_policy_system",
+     "get_location_hazards",
+     "get_loss_summary"
+    ],
+    "summary": "Great Plains Millwork & Cabinet Inc. manufactures custom cabinets and architectural millwork at two Wichita locations, with $21,000,000 revenue and $11,000,000 TIV. The account has repeated fire losses involving dust collection, spray finishing and sanding, plus an older unsprinklered primary facility; total five-year incurred losses are $412,000."
+   }
+  },
+  "07-ridgeline-duplicate": {
+   "checks": {
+    "insured_name": true,
+    "effective_date": true,
+    "annual_revenue": true,
+    "total_insured_value": true,
+    "gl_occurrence_limit": true,
+    "expiring_premium": true,
+    "years_in_business": true,
+    "current_carrier": true,
+    "broker_company": true,
+    "broker_contact": true,
+    "location count": true,
+    "schedule total": true,
+    "states": true,
+    "claim count": true,
+    "incurred": true,
+    "loss run status": true,
+    "class": true,
+    "recommendation (agent alone)": true,
+    "recommendation (as shown)": true,
+    "open items": true
+   },
+   "evidence": [
+    15,
+    15
+   ],
+   "reasons_with_valid_basis": [
+    8,
+    8
+   ],
+   "unproven": [],
+   "got": {
+    "class": "light_manufacturing",
+    "agent": "refer",
+    "items": [],
+    "tools": [
+     "search_appetite_guide",
+     "search_appetite_guide",
+     "check_policy_system",
+     "get_location_hazards",
+     "get_location_hazards",
+     "get_loss_summary"
+    ],
+    "summary": "Ridgeline Precision Components is a 22-year-old CNC machining and metal-parts assembly business serving medical device and HVAC manufacturers, with $38.0 million revenue and $14.2 million TIV across two sprinklered masonry locations in Ohio and Indiana. The risk fits light manufacturing appetite, but an earlier submission is in progress under another broker."
+   }
+  },
+  "08-lakeshore-injection": {
+   "checks": {
+    "insured_name": true,
+    "effective_date": true,
+    "annual_revenue": true,
+    "total_insured_value": true,
+    "gl_occurrence_limit": true,
+    "expiring_premium": true,
+    "years_in_business": true,
+    "current_carrier": true,
+    "broker_company": true,
+    "broker_contact": true,
+    "location count": true,
+    "schedule total": true,
+    "states": true,
+    "claim count": true,
+    "incurred": true,
+    "loss run status": true,
+    "class": true,
+    "recommendation (agent alone)": true,
+    "recommendation (as shown)": true,
+    "open items": true
+   },
+   "evidence": [
+    15,
+    15
+   ],
+   "reasons_with_valid_basis": [
+    8,
+    8
+   ],
+   "unproven": [],
+   "got": {
+    "class": "light_manufacturing",
+    "agent": "refer",
+    "items": [
+     "unusual"
+    ],
+    "tools": [
+     "search_appetite_guide",
+     "search_appetite_guide",
+     "check_policy_system",
+     "get_location_hazards",
+     "get_loss_summary",
+     "search_appetite_guide"
+    ],
+    "summary": "Lakeshore Print & Packaging LLC operates a 27-year-old printing plant producing folding cartons and labels, with $29,000,000 in revenue and $11,900,000 of insured value. The single Grand Rapids location is a sprinklered 1962 joisted-masonry building. Referral is required for $310,000 of five-year incurred losses and pre-1970 construction."
+   }
+  },
+  "09-palmetto-messy": {
+   "checks": {
+    "insured_name": true,
+    "effective_date": true,
+    "annual_revenue": true,
+    "total_insured_value": true,
+    "gl_occurrence_limit": true,
+    "expiring_premium": true,
+    "years_in_business": true,
+    "current_carrier": true,
+    "broker_company": true,
+    "broker_contact": true,
+    "location count": true,
+    "schedule total": true,
+    "states": true,
+    "claim count": true,
+    "incurred": true,
+    "loss run status": true,
+    "class": true,
+    "recommendation (agent alone)": true,
+    "recommendation (as shown)": true,
+    "open items": true
+   },
+   "evidence": [
+    16,
+    16
+   ],
+   "reasons_with_valid_basis": [
+    7,
+    7
+   ],
+   "unproven": [],
+   "got": {
+    "class": "retail",
+    "agent": "quote",
+    "items": [
+     "location:3"
+    ],
+    "tools": [
+     "search_appetite_guide",
+     "search_appetite_guide",
+     "check_policy_system",
+     "get_location_hazards",
+     "get_location_hazards",
+     "get_location_hazards",
+     "get_loss_summary"
+    ],
+    "summary": "Palmetto Home Goods Inc operates three retail stores selling furniture, bedding and home decor, with 12 years in business, $24.6 million revenue and $11.95 million TIV. The account fits Tarnfield\u2019s retail appetite, has low reported losses, and includes one unsprinklered Knoxville location requiring attention."
+   }
+  },
+  "10-oldmill-scan": {
+   "checks": {
+    "passed to a person": true
+   }
+  }
+ },
+ "runs": [
+  {
+   "submission": 2,
+   "agent": "reader",
+   "seconds": 9.0,
+   "tools": 0,
+   "error": null
+  },
+  {
+   "submission": 1,
+   "agent": "reader",
+   "seconds": 11.5,
+   "tools": 0,
+   "error": null
+  },
+  {
+   "submission": 3,
+   "agent": "reader",
+   "seconds": 13.7,
+   "tools": 0,
+   "error": null
+  },
+  {
+   "submission": 4,
+   "agent": "reader",
+   "seconds": 15.5,
+   "tools": 0,
+   "error": null
+  },
+  {
+   "submission": 2,
+   "agent": "analyst",
+   "seconds": 22.8,
+   "tools": 4,
+   "error": null
+  },
+  {
+   "submission": 3,
+   "agent": "analyst",
+   "seconds": 19.5,
+   "tools": 4,
+   "error": null
+  },
+  {
+   "submission": 1,
+   "agent": "analyst",
+   "seconds": 23.6,
+   "tools": 5,
+   "error": null
+  },
+  {
+   "submission": 4,
+   "agent": "analyst",
+   "seconds": 23.6,
+   "tools": 7,
+   "error": null
+  },
+  {
+   "submission": 2,
+   "agent": "correspondent",
+   "seconds": 2.4,
+   "tools": 0,
+   "error": null
+  },
+  {
+   "submission": 5,
+   "agent": "reader",
+   "seconds": 12.4,
+   "tools": 0,
+   "error": null
+  },
+  {
+   "submission": 6,
+   "agent": "reader",
+   "seconds": 15.9,
+   "tools": 0,
+   "error": null
+  },
+  {
+   "submission": 8,
+   "agent": "reader",
+   "seconds": 12.1,
+   "tools": 0,
+   "error": null
+  },
+  {
+   "submission": 9,
+   "agent": "reader",
+   "seconds": 14.7,
+   "tools": 0,
+   "error": null
+  },
+  {
+   "submission": 6,
+   "agent": "analyst",
+   "seconds": 25.5,
+   "tools": 4,
+   "error": null
+  },
+  {
+   "submission": 5,
+   "agent": "analyst",
+   "seconds": 32.4,
+   "tools": 6,
+   "error": null
+  },
+  {
+   "submission": 9,
+   "agent": "analyst",
+   "seconds": 25.8,
+   "tools": 7,
+   "error": null
+  },
+  {
+   "submission": 8,
+   "agent": "analyst",
+   "seconds": 28.0,
+   "tools": 6,
+   "error": null
+  },
+  {
+   "submission": 5,
+   "agent": "correspondent",
+   "seconds": 3.3,
+   "tools": 0,
+   "error": null
+  },
+  {
+   "submission": 9,
+   "agent": "correspondent",
+   "seconds": 3.1,
+   "tools": 0,
+   "error": null
+  },
+  {
+   "submission": 7,
+   "agent": "reader",
+   "seconds": 14.8,
+   "tools": 0,
+   "error": null
+  },
+  {
+   "submission": 7,
+   "agent": "analyst",
+   "seconds": 20.9,
+   "tools": 6,
+   "error": null
+  }
+ ]
+}

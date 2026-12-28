@@ -63,6 +63,6 @@ def clearance(submission_id: int, name: str) -> dict:
         earlier = []
         for s in db.scalars(select(Submission).where(Submission.id < submission_id)):
             if s.extraction and key and data.name_key(facts.value(s.extraction, s.corrections, "insured_name")) == key:
-                earlier.append({"submission": s.id, "status": s.status, "received": s.received_at.date().isoformat(),
+                earlier.append({"submission": s.id, "status": "decided" if s.status == "decided" else "in progress", "received": s.received_at.date().isoformat(),
                                 "broker": facts.value(s.extraction, s.corrections, "broker_company")})
     return {"searched_for": name, "policy_records": records, "earlier_submissions": earlier}
