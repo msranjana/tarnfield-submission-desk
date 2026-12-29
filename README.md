@@ -10,13 +10,18 @@ Tarnfield Commercial Insurance is fictional. All submissions, people and systems
 
 1. **A submission arrives.** It comes from the sample inbox or an upload of PDF, XLSX, CSV or text files.
 2. **Three agents prepare it.** This happens in the background and needs no one to start it.
-3. **An assistant settles only the exceptions:** values that are missing, in conflict or not proven. They edit and send the drafted broker email, then create the policy system entry in one click.
-4. **An underwriter decides,** with the reasons, the checks and the source documents on one screen. Referrals go to a senior underwriter.
-5. **Compliance opens the record** of any submission and exports it.
+3. **An assistant settles only the exceptions:** values that are missing, in conflict or not proven. They edit and send the drafted broker email, then create the policy system entry in one click. They can correct any value, location or claim, and enter a scan by hand.
+4. **An underwriter decides,** with the reasons, the checks and the source documents on one screen. Referrals go to a senior underwriter, who can also return them. An underwriter can ask the broker for more first.
+5. **The broker is told.** The person who decided checks and sends a standard reply. The first response time counts from arrival to the first email sent.
+6. **Compliance opens the record** of any submission and exports it.
+
+**When things change:** late documents bring a file back to the assistants. If they disagree with something a person settled, that item opens again. A closed file can be reopened with a reason. A broker who has not replied for three days comes back to the assistants with a reminder to send.
 
 Anyone can **search** all submissions by insured, broker, policy system reference or the people involved. The first person to act on a submission **holds it**. Colleagues see who has it and cannot change it unless they take it over, which goes on the record.
 
 A submission that breaks a firm appetite limit skips step 3 and goes straight to an underwriter, so the broker can have an answer without waiting for paperwork that would not change it.
+
+**Trying it:** use "Receive a sample email" to put any of the ten samples through the real agents, as often as you like. Each arrives as a fresh copy, so you do not need to share one with other visitors.
 
 ## The agents
 
@@ -37,12 +42,13 @@ The agents run on [Lyzr](https://www.lyzr.ai) through its Python SDK. Their inst
 | Making a suggestion more cautious when a rule fails | [rules.py](backend/app/rules.py) | A rule can move quote to refer or decline, never the other way |
 | Sending email, writing to the policy system, deciding | [main.py](backend/app/main.py) | No agent has a tool for any of these |
 
-If Lyzr fails twice, or files cannot be read, the submission goes to a person with the reason shown. The product never fills the gap with invented output.
+If Lyzr fails twice, or files cannot be read, the submission goes to a person with the reason shown. They can enter the details by hand, and the same fixed checks apply. The product never fills the gap with invented output.
 
 ## The record
 
 - Each entry holds a fingerprint of the entry before it, so a changed or removed entry shows up.
 - A database trigger rejects updates and deletes.
+- Each time a record is opened, the stored files and the decision are compared with what was recorded.
 - Each decision stores a copy of what the underwriter had in front of them: facts, sources, corrections, checks and the agents' suggestion.
 - Each agent run stores its answer, its lookups, and the exact version of the instructions and model used. Changing an agent creates a new version and leaves the old one in place.
 
@@ -52,6 +58,8 @@ If Lyzr fails twice, or files cannot be read, the submission goes to a person wi
 
 - **Appetite guide.** The brief did not include one, so the limits, classes and states in [appetite_guide.json](backend/standins/appetite_guide.json) are invented.
 - **Authority** is based on total insured value: $10 million, $25 million and $75 million in the sample team.
+- **Referral.** When a guide check says "refer", such as hotels, older buildings or a duplicate, only a senior underwriter can quote. Any underwriter can still decline.
+- **The reply to a broker** never gives the reason or mentions the guide. Tarnfield's compliance team should approve the wording.
 - **"Quote" means approved to quote.** Pricing and issuing stay in the policy system.
 - **Loss runs** for five years are needed before a quote. Without them, only a senior underwriter can quote.
 - **When the stated total and the location schedule disagree,** the higher figure is used until a person settles it.
@@ -62,6 +70,12 @@ If Lyzr fails twice, or files cannot be read, the submission goes to a person wi
 ## Left out on purpose
 
 Live mailbox and policy system connections, pricing, reading scans (they go to a person), single sign-on, and management reporting. The queue and search load every submission at once, which suits this demonstration. At 1,200 a month they would need paging and a search on the server.
+
+## Where the data goes
+
+Files and records stay in this product's database. The text of each document is sent to Lyzr and, through it, to the model provider. We ask Lyzr not to store the messages. The site is a demonstration, so use invented data only.
+
+**Before real submissions are used,** it needs single sign-on, a paid host with backups, agreed retention terms with Lyzr and the model provider, connections to the real mailbox and policy system, and a trial on past submissions.
 
 ## Agent evaluation
 
@@ -77,7 +91,7 @@ Latest full run, 28 December 2026, using `anthropic/claude-sonnet-4-5` through L
 | Unreadable scan passed to a person | 1 of 1 |
 | Typical time: reader, analyst, correspondent | 13 s, 25 s, 3 s |
 
-**How far to trust this.** The samples are few, invented by us, and share similar layouts. The run before this one scored 180 of 181, and the instructions were adjusted after reading its output, so this is not an independent test. Real broker files will be harder. Before any live use, Tarnfield should run a few hundred past submissions through the agents and compare the results with what its underwriters decided.
+**How far to trust this.** The samples are few, invented by us, and share similar layouts. The run before this one scored 180 of 181, and the instructions were adjusted after reading its output, so this is not an independent test. Real broker files will be harder. The evidence checks were made stricter on 30 December 2026 (month, year built and claim dates). All 139 values the agents had recorded on the live site still passed. The full evaluation was not run again, because the instructions did not change. Before any live use, Tarnfield should run a few hundred past submissions through the agents and compare the results with what its underwriters decided.
 
 The full answers are in [evals/results](backend/evals/results).
 

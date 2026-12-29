@@ -1,9 +1,17 @@
+import { useState } from 'react'
 import { Persona, Row, Status } from './api'
 
 export function go(path: string, replace = false) {
   history[replace ? 'replaceState' : 'pushState'](null, '', path)
   window.dispatchEvent(new PopStateEvent('popstate'))
   window.scrollTo(0, 0)
+}
+
+/** What someone typed is kept for this browser tab, so leaving the page does not lose it. */
+export function useKept(key: string, initial: string) {
+  const [value, setValue] = useState(() => sessionStorage.getItem(key) ?? initial)
+  const set = (v: string) => { setValue(v); v === initial ? sessionStorage.removeItem(key) : sessionStorage.setItem(key, v) }
+  return [value, set, () => sessionStorage.removeItem(key)] as const
 }
 
 export type Stage = { key: string; label: string; statuses: Status[] }

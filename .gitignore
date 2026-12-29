@@ -8,3 +8,4 @@ dist/
 graphify-out/
 *.db-*
 screenshots/
+docs/docs.md

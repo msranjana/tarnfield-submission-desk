@@ -1,6 +1,7 @@
-import { Archive, ArrowUpRight, CircleCheck, ClipboardList, FileSearch, Inbox, LucideIcon, Mail, Scale, Search } from 'lucide-react'
+import { Archive, ArrowUpRight, ChartNoAxesColumn, CircleCheck, ClipboardList, FileSearch, Inbox, LucideIcon, Mail, Scale, Search } from 'lucide-react'
 import { ReactNode } from 'react'
 import { Persona, Queue, usd } from './api'
+import { Link } from './Link'
 import { go, MINE, mine, searchIn, STAGES } from './nav'
 
 const ICON: Record<string, LucideIcon> = {
@@ -9,9 +10,9 @@ const ICON: Record<string, LucideIcon> = {
 
 function Item({ to, icon: Icon, label, count, on }: { to: string; icon: LucideIcon; label: string; count: number; on: boolean }) {
   return (
-    <a href={to} aria-current={on ? 'page' : undefined} onClick={e => { e.preventDefault(); go(to) }}>
+    <Link to={to} aria-current={on ? 'page' : undefined}>
       <Icon size={16} strokeWidth={1.5} aria-hidden /><span>{label}</span><b>{count || ''}</b>
-    </a>
+    </Link>
   )
 }
 
@@ -19,8 +20,9 @@ export function Shell({ me, queue, path, onSignOut, children }: { me: Persona; q
   const rows = queue?.items ?? []
   return (
     <div className="shell">
+      <a className="skip" href="#content" onClick={e => { e.preventDefault(); document.getElementById('content')?.focus() }}>Skip to content</a>
       <nav className="side" aria-label="Main">
-        <a className="brand" href="/" onClick={e => { e.preventDefault(); go('/') }}><strong>Tarnfield</strong> Submission desk</a>
+        <Link className="brand" to="/"><strong>Tarnfield</strong> Submission desk</Link>
         <form className="find" role="search" onSubmit={e => e.preventDefault()}>
           <Search size={16} strokeWidth={1.5} aria-hidden />
           <input type="search" aria-label="Search all submissions" placeholder="Search" value={searchIn(path)}
@@ -28,6 +30,7 @@ export function Shell({ me, queue, path, onSignOut, children }: { me: Persona; q
         </form>
         <div className="navs">
           <Item to="/" icon={me.role === 'compliance' ? Archive : Inbox} label={MINE[me.role]} count={mine(rows, me).length} on={path === '/'} />
+          {(me.role === 'senior' || me.role === 'compliance') && <Item to="/overview" icon={ChartNoAxesColumn} label="Overview" count={0} on={path === '/overview'} />}
           <h2>All submissions</h2>
           {STAGES.map(s => <Item key={s.key} to={`/stage/${s.key}`} icon={ICON[s.key]} label={s.label} on={path === `/stage/${s.key}`}
             count={rows.filter(r => s.statuses.includes(r.status)).length} />)}
@@ -37,7 +40,7 @@ export function Shell({ me, queue, path, onSignOut, children }: { me: Persona; q
           <button onClick={onSignOut}>Sign out</button>
         </div>
       </nav>
-      <div className="main">{children}</div>
+      <div className="main" id="content" tabIndex={-1}>{children}</div>
     </div>
   )
 }

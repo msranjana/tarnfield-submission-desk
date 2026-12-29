@@ -26,7 +26,7 @@ def add_documents(db, submission: Submission, files: list[tuple[str, bytes]]) ->
 
 def receive(db, subject: str, sender: str, files: list[tuple[str, bytes]], sample_key: str | None = None,
             by: tuple[str, str] = ("Shared inbox", "system")) -> Submission:
-    s = Submission(subject=subject, sender=sender, sample_key=sample_key, corrections={}, checks=[], flags=[])
+    s = Submission(subject=subject, sender=sender, sample_key=sample_key, corrections={}, checks=[], flags=[], sent=[])
     db.add(s)
     db.flush()
     added = add_documents(db, s, files)
@@ -42,6 +42,10 @@ def sample_files(key: str, names: list[str]) -> list[tuple[str, bytes]]:
 
 def receive_sample(db, sample: dict) -> Submission:
     return receive(db, sample["subject"], sample["sender"], sample_files(sample["key"], sample["files"]), sample["key"])
+
+
+def find_sample(key: str) -> dict | None:
+    return next((m for m in manifest() if m["key"] == key), None)
 
 
 def next_sample(db) -> dict | None:

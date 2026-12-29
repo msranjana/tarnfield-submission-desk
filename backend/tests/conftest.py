@@ -1,5 +1,6 @@
 import os
 import tempfile
+from datetime import date
 from pathlib import Path
 
 os.environ["DATABASE_URL"] = "sqlite:///" + (Path(tempfile.mkdtemp()) / "test.db").as_posix()
@@ -11,10 +12,11 @@ import generate
 import pytest
 from fastapi.testclient import TestClient
 
-from app import auth, inbox, main, worker
+from app import auth, facts, inbox, main, worker
 from app.agents import lyzr_client
 from app.models import Job, Session
 
+facts.today = lambda: date(2026, 12, 29)     # the samples start cover soon after this
 CASES = {key: (case, answers) for key, case, _, _, _, answers in generate.CASES}
 
 

@@ -53,7 +53,7 @@ def prepare(submission_id: int) -> None:
     with Session() as db:
         row = db.get(Submission, submission_id)
         row.extraction = x
-        row.flags = rules.carry_over(row.flags, rules.open_items(x, row.corrections, docs))
+        row.flags = rules.carry_over(row.flags, items(submission_id, x, row.corrections, docs))
         db.commit()
     analyse(submission_id)
     draft_email(submission_id)
@@ -70,6 +70,19 @@ def prepare(submission_id: int) -> None:
         db.commit()
 
 
+def items(submission_id: int, x: dict, corrections: dict, docs: list[dict]) -> list[dict]:
+    """Everything an assistant has to settle, including a file this broker already sent."""
+    out = rules.open_items(x, corrections, docs)
+    broker = facts.value(x, corrections, "broker_company").strip().lower()
+    again = [e for e in clearance(submission_id, facts.value(x, corrections, "insured_name"))["earlier_submissions"]
+             if broker and e["broker"].strip().lower() == broker]
+    if again:
+        out.append({"id": "resend", "kind": "warning", "field": None, "label": "Already received from this broker",
+                    "detail": f"Submission {again[-1]['submission']}, received {again[-1]['received']}, is for the same business from the same broker",
+                    "options": [], "state": "open", "resolution": None})
+    return out
+
+
 def analyse(submission_id: int) -> None:
     _stage(submission_id, "Checking appetite and risk")
     s, _ = _load(submission_id)
@@ -81,8 +94,8 @@ def analyse(submission_id: int) -> None:
     case = {
         "facts": values,
         "insured_value_used": facts.tiv(x, corrections),
-        "locations": [{k: v for k, v in l.items() if k not in ("doc", "loc", "quote")} for l in x["locations"]],
-        "loss_history": x["loss_history"]["status"], "claims": len(x["losses"]),
+        "locations": [{k: v for k, v in l.items() if k not in ("doc", "loc", "quote", "note")} for l in facts.rows(x, corrections, "locations")],
+        "loss_history": facts.history(x, corrections)["status"], "claims": len(facts.rows(x, corrections, "losses")),
         "documents": x["documents"],
         "open_items": [{"item": i["label"], "detail": i["detail"]} for i in s.flags if i["state"] != "resolved"],
         "human_notes": [i["resolution"] for i in s.flags if i["state"] == "resolved"],
@@ -91,7 +104,7 @@ def analyse(submission_id: int) -> None:
     tools = AnalystTools(submission_id, x, corrections)
     a, run = lyzr_client.run("analyst", "Prepare this submission.\n" + json.dumps(case, indent=1), submission_id, tools)
 
-    checks = rules.appetite_checks(x, corrections, a["business_class"]) + [_duplicate_check(submission_id, x, corrections)]
+    checks = rules.appetite_checks(x, corrections, a["business_class"]) + [duplicate_check(submission_id, x, corrections)]
     recommendation, forced_by = rules.guarded_recommendation(a["recommendation"], checks)
     sections = {sec["id"] for sec in rules.GUIDE["sections"]}
     used = {c["tool"] for c in tools.log}
@@ -101,7 +114,7 @@ def analyse(submission_id: int) -> None:
                               or (kind == "fact" and ref.split(".")[0].split("[")[0] in {*facts.FIELDS, "location", "locations", "loss", "losses", "loss_history", "claims", "insured_value_used", "documents"}))
     a |= {"agent_recommendation": a["recommendation"], "recommendation": recommendation, "forced_by": forced_by,
           "guide_version": rules.GUIDE["version"], "run_id": run["run_id"],
-          "based_on": {k: v["value"] for k, v in corrections.items() if k in facts.MATERIAL},
+          "based_on": facts.material(corrections),
           "looked_up": [{"tool": c["tool"], "args": c["args"], "result": c["result"]} for c in tools.log]}
     note = f"Suggested {a['agent_recommendation']} after {len(tools.log)} lookups"
     if forced_by:
@@ -113,7 +126,7 @@ def analyse(submission_id: int) -> None:
         db.commit()
 
 
-def _duplicate_check(submission_id: int, x: dict, corrections: dict) -> dict:
+def duplicate_check(submission_id: int, x: dict, corrections: dict) -> dict:
     """Done in code as well as by the analyst, because missing a duplicate is costly."""
     broker = facts.value(x, corrections, "broker_company").strip().lower()
     others = [e for e in clearance(submission_id, facts.value(x, corrections, "insured_name"))["earlier_submissions"]
@@ -128,8 +141,9 @@ def _duplicate_check(submission_id: int, x: dict, corrections: dict) -> dict:
 def draft_email(submission_id: int) -> None:
     """Draft a request for whatever is still open. Skipped for clear appetite failures."""
     s, _ = _load(submission_id)
-    items = [i for i in s.flags if i["state"] != "resolved" and i["kind"] in ("missing", "conflict", "unreadable")]
-    if not items or any(c["status"] == "decline" for c in s.checks):
+    items = [i for i in s.flags if i["state"] != "resolved" and i["kind"] in ("missing", "conflict", "unreadable", "question")]
+    asked = any(i["kind"] == "question" for i in items)
+    if not items or (any(c["status"] == "decline" for c in s.checks) and not asked):
         with Session() as db:
             row = db.get(Submission, submission_id)
             if not (row.email or {}).get("sent_at"):
@@ -140,22 +154,23 @@ def draft_email(submission_id: int) -> None:
     x = s.extraction
     request = {"insured": facts.value(x, s.corrections, "insured_name"),
                "broker_contact": facts.value(x, s.corrections, "broker_contact"),
-               "items": [{"item": i["label"], "detail": i["detail"], "figures": i["options"]} for i in items]}
+               "items": [{"item": i["label"], "detail": "" if i["kind"] == "question" else i["detail"], "figures": i["options"]} for i in items]}
     try:
         email, run = lyzr_client.run("correspondent", json.dumps(request, indent=1), submission_id)
         _log_run(submission_id, run, f"Drafted an email to the broker covering {len(items)} item{'' if len(items) == 1 else 's'}")
     except lyzr_client.AgentsUnavailable:
         # The reading and analysis still stand, so give the assistant a plain list to edit instead.
-        listed = "\n".join(f"{n}. {i['label']}: {i['detail']}" for n, i in enumerate(items, 1))
+        listed = "\n".join(f"{n}. {i['label']}" + ("" if i["kind"] == "question" else f": {i['detail']}") for n, i in enumerate(items, 1))
         email = {"subject": f"Re: {s.subject}", "not_drafted": True,
                  "body": f"Hello,\n\nTo complete this submission we need the following:\n\n{listed}\n\nUnderwriting team, Tarnfield Commercial Insurance"}
         with Session() as db:
             audit.record(db, submission_id, *SYSTEM, "email_fallback", "The email agent was unavailable, so a plain list was used instead")
             db.commit()
     with Session() as db:
-        db.get(Submission, submission_id).email = {
-            "to": s.sender, **email, "covers": [i["id"] for i in items], "sent_at": None}
-        db.commit()
+        row = db.get(Submission, submission_id)
+        if not (row.email or {}).get("sent_at"):        # never replace one that has gone
+            row.email = {"to": s.sender, **email, "covers": [i["id"] for i in items], "sent_at": None}
+            db.commit()
 
 
 def to_manual(submission_id: int, problem: str) -> None:
@@ -171,11 +186,25 @@ def to_manual(submission_id: int, problem: str) -> None:
         db.commit()
 
 
+def without_analyst(submission_id: int, problem: str) -> None:
+    """An assistant has already passed this on, so it still reaches an underwriter, with no suggestion."""
+    with Session() as db:
+        row = db.get(Submission, submission_id)
+        row.assessment = None
+        row.checks = rules.appetite_checks(row.extraction, row.corrections) + [
+            duplicate_check(submission_id, row.extraction, row.corrections)]
+        row.status = "awaiting_broker" if any(i["state"] == "asked" for i in row.flags) else "ready"
+        row.stage, row.problem = "", problem
+        audit.record(db, submission_id, *SYSTEM, "no_analysis",
+                     f"Passed to an underwriter without a suggestion: {problem}", {"checks": row.checks, "open_items": row.flags})
+        db.commit()
+
+
 def finish_reanalysis(submission_id: int) -> None:
     with Session() as db:
         row = db.get(Submission, submission_id)
         row.status = "awaiting_broker" if any(i["state"] == "asked" for i in row.flags) else "ready"
-        row.stage = ""
+        row.stage, row.problem = "", None
         audit.record(db, submission_id, *SYSTEM, "prepared", "Reassessed using the assistant's corrections",
                      {"checks": row.checks, "open_items": row.flags})
         db.commit()

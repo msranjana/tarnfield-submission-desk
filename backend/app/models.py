@@ -46,6 +46,8 @@ class Submission(Base):
     first_response_at: Mapped[datetime | None] = mapped_column(DateTime)
     decision: Mapped[dict | None]            # latest human decision
     owner: Mapped[dict | None]               # who is working on it: id, name, role, at
+    sent: Mapped[list | None]                # every email sent to the broker, oldest first
+    sent_back: Mapped[dict | None]           # why a senior returned this, or why it was reopened
     documents: Mapped[list["Document"]] = relationship(order_by="Document.id")
 
 
@@ -65,7 +67,7 @@ class Job(Base):
     __tablename__ = "jobs"
     id: Mapped[int] = mapped_column(primary_key=True)
     submission_id: Mapped[int] = mapped_column(ForeignKey("submissions.id"))
-    kind: Mapped[str] = mapped_column(String(20))            # full | analyse
+    kind: Mapped[str] = mapped_column(String(20))            # full | analyse | email
     state: Mapped[str] = mapped_column(String(20), default="queued", index=True)
     attempts: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now)
@@ -156,7 +158,9 @@ TRIGGERS = {
 def init_db() -> None:
     Base.metadata.create_all(engine)
     with engine.begin() as conn:
-        if "owner" not in {c["name"] for c in inspect(conn).get_columns("submissions")}:   # databases made before ownership
-            conn.execute(text("ALTER TABLE submissions ADD COLUMN owner JSON"))
+        have = {c["name"] for c in inspect(conn).get_columns("submissions")}
+        for name in ("owner", "sent", "sent_back"):     # added after the first release
+            if name not in have:
+                conn.execute(text(f"ALTER TABLE submissions ADD COLUMN {name} JSON"))
         for statement in TRIGGERS[engine.dialect.name]:
             conn.execute(text(statement))

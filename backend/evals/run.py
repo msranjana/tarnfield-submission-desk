@@ -9,6 +9,7 @@ import os
 import sys
 import tempfile
 import time
+from datetime import date
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -21,6 +22,9 @@ from sqlalchemy import select  # noqa: E402
 from app import config, facts, inbox, worker  # noqa: E402
 from app.agents.verify import _norm  # noqa: E402
 from app.models import AgentRun, Job, Session, Submission, init_db  # noqa: E402
+
+
+facts.today = lambda: date(2026, 12, 29)     # when the samples were written
 
 
 def grade(s: Submission, want: dict) -> dict:

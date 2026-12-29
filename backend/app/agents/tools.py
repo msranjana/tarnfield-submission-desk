@@ -44,7 +44,7 @@ class AnalystTools:
             """Totals from this submission's claims: count, paid, reserved, incurred, open claims and approximate loss ratio."""
             return self._run("get_loss_summary", {}, lambda: {
                 **facts.losses(self.x, self.corrections),
-                "by_claim": [{k: r[k] for k in ("date", "line", "cause", "paid", "reserved", "status")} for r in self.x["losses"]]})
+                "by_claim": [{k: r[k] for k in ("date", "line", "cause", "paid", "reserved", "status")} for r in facts.rows(self.x, self.corrections, "losses")]})
 
         return [search_appetite_guide, check_policy_system, get_location_hazards, get_loss_summary]
 
@@ -52,16 +52,25 @@ class AnalystTools:
         return clearance(self.submission_id, name)
 
 
+def _counts(this: Submission, other: Submission) -> bool:
+    """Samples can be received more than once. A copy is only compared with samples that come before it in the
+    set, so a fresh Ridgeline is not called a duplicate of an old copy of the duplicate."""
+    return not (this and this.sample_key and other.sample_key) or other.sample_key < this.sample_key
+
+
 def clearance(submission_id: int, name: str) -> dict:
     """Policy records, plus submissions received before this one, for the same insured name."""
     key = data.name_key(name)
     with Session() as db:
+        this = db.get(Submission, submission_id)
+        before = [s for s in db.scalars(select(Submission).where(Submission.id < submission_id)) if _counts(this, s)]
+        known = {s.id for s in before}
         records = [{"ref": r.ref, "insured": r.insured_name, "status": r.status, "broker": r.broker, **r.detail}
                    for r in db.scalars(select(PolicyRecord).where(
                        (PolicyRecord.submission_id != submission_id) | PolicyRecord.submission_id.is_(None)))
-                   if key and data.name_key(r.insured_name) == key]
+                   if (r.submission_id is None or r.submission_id in known) and key and data.name_key(r.insured_name) == key]
         earlier = []
-        for s in db.scalars(select(Submission).where(Submission.id < submission_id)):
+        for s in before:
             if s.extraction and key and data.name_key(facts.value(s.extraction, s.corrections, "insured_name")) == key:
                 earlier.append({"submission": s.id, "status": "decided" if s.status == "decided" else "in progress", "received": s.received_at.date().isoformat(),
                                 "broker": facts.value(s.extraction, s.corrections, "broker_company")})

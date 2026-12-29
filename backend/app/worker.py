@@ -11,6 +11,7 @@ from .models import Job, Session, Submission
 log = logging.getLogger("worker")
 _wake = threading.Event()
 _stop = threading.Event()
+_threads: list[threading.Thread] = []
 THREADS, MAX_ATTEMPTS = 2, 2
 
 
@@ -51,7 +52,8 @@ def run_job(job_id: int, submission_id: int, kind: str) -> None:
             pipeline._stage(submission_id, "")
         else:
             reason = str(e) if isinstance(e, AgentsUnavailable) else f"Unexpected error ({type(e).__name__})"
-            pipeline.to_manual(submission_id, f"The agents could not finish. {reason}")
+            give_up = pipeline.without_analyst if kind == "analyse" else pipeline.to_manual
+            give_up(submission_id, f"The agents could not finish. {reason}")
     with Session() as db:
         db.get(Job, job_id).state = state
         db.commit()
@@ -65,26 +67,51 @@ def _loop() -> None:
             log.exception("could not read the job queue")
             job = None
         if job:
-            run_job(job.id, job.submission_id, job.kind)
+            try:
+                run_job(job.id, job.submission_id, job.kind)
+            except Exception:       # the database went away; the thread must outlive that
+                log.exception("job %s was interrupted", job.id)
+                _hand_back(job.id)
         else:
             _wake.wait(2)
             _wake.clear()
 
 
+def requeue(job_id: int) -> None:
+    with Session() as db:
+        job = db.get(Job, job_id)
+        if job.state != "running":
+            return
+        job.state = "queued" if job.attempts < MAX_ATTEMPTS else "failed"
+        db.commit()
+        if job.state == "failed":
+            pipeline.to_manual(job.submission_id, "Preparation was interrupted more than once.")
+
+
+def _hand_back(job_id: int) -> None:
+    """Keep trying until the database answers, so the submission is never left half prepared."""
+    while not _stop.wait(5):
+        try:
+            return requeue(job_id)
+        except Exception:
+            log.exception("could not hand back job %s", job_id)
+
+
+def healthy() -> bool:
+    return all(t.is_alive() for t in _threads)
+
+
 def recover() -> None:
     """After a restart, requeue interrupted jobs. Give up on one that keeps being interrupted."""
     with Session() as db:
-        for job in db.scalars(select(Job).where(Job.state == "running")).all():
-            if job.attempts >= MAX_ATTEMPTS:
-                job.state = "failed"
-                db.commit()
-                pipeline.to_manual(job.submission_id, "Preparation was interrupted more than once.")
-            else:
-                job.state = "queued"
-        db.commit()
+        interrupted = db.scalars(select(Job.id).where(Job.state == "running")).all()
+    for id in interrupted:
+        requeue(id)
 
 
 def start() -> None:
     recover()
     for n in range(THREADS):
-        threading.Thread(target=_loop, name=f"worker-{n}", daemon=True).start()
+        thread = threading.Thread(target=_loop, name=f"worker-{n}", daemon=True)
+        thread.start()
+        _threads.append(thread)

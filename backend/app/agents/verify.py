@@ -23,16 +23,33 @@ def locate(quote: str, doc: str, loc: str, docs: dict[str, list[dict]]) -> str |
     return None
 
 
+MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+
+
+def dated(value: str, text: str) -> bool:
+    """Is this date in the text, however it is written? A value that is not a full date is not checked."""
+    m = re.fullmatch(r"(\d{4})-(\d\d)-(\d\d)", value.strip())
+    if not m:
+        return True
+    want = tuple(int(n) for n in m.groups())
+    full = lambda y: y + 2000 if y < 100 else y
+    found = {(int(y), int(mo), int(d)) for y, mo, d in re.findall(r"(?<!\d)(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})(?!\d)", text)}
+    found |= {(full(int(y)), int(mo), int(d)) for mo, d, y in re.findall(r"(?<![\d/.-])(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d\d)(?!\d)", text)}
+    if found:
+        return want in found
+    numbers = [int(n) for n in re.findall(r"\d+", text)]
+    return (want[2] in numbers and (want[0] in numbers or want[0] % 100 in numbers)
+            and MONTHS[want[1] - 1:want[1]] != [] and MONTHS[want[1] - 1] in text.lower())
+
+
 def supported(field: str, value: str, quote: str) -> bool:
-    """For money, the quote must contain the same amount. For dates, the same day number and year."""
+    """For money, the quote must contain the same amount. For dates, the same date."""
     if field in facts.MONEY:
         wanted = facts.money(value)
         found = [facts.money(m) for m in re.findall(r"\d[\d,]*\.?\d*\s*(?:million|mm|m|thousand|k)?\b", quote.lower())]
         return wanted is not None and wanted in found
     if field == "effective_date":
-        m = re.fullmatch(r"(\d{4})-(\d\d)-(\d\d)", value.strip())
-        numbers = [int(n) for n in re.findall(r"\d+", quote)]
-        return not m or (int(m[3]) in numbers and (int(m[1]) in numbers or int(m[1]) % 100 in numbers))
+        return dated(value, quote)
     if field in ("operations", "mailing_address"):
         return True     # a summary or a reformatted address; the quote is there for a person to compare
     return _norm(value) in _norm(quote)
@@ -61,9 +78,11 @@ def check(reading: Reading, docs: dict[str, list[dict]]) -> dict:
 
 
 def _row_supported(row: dict, loc: str, docs: dict) -> bool:
-    """Every amount in the row must appear at the cited place, as printed or in thousands."""
+    """Every amount, year built and claim date in the row must appear at the cited place. Amounts may be in thousands."""
     text = next(s["text"] for s in docs[row["doc"]] if s["loc"] == loc)
     present = {facts.money(m) for m in re.findall(r"\d[\d,]*\.?\d*\s*(?:million|mm|m|k)?\b", text.lower())}
     keys = ("building_value", "contents_value", "business_income_value", "paid", "reserved")
     amounts = [a for a in (facts.money(row.get(k)) for k in keys) if a]
-    return all(a in present or a / 1000 in present for a in amounts)
+    built = facts.year(row.get("year_built"))
+    return (all(a in present or a / 1000 in present for a in amounts) and (not built or str(built) in text)
+            and dated(row.get("date", ""), text))
