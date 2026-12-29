@@ -6,7 +6,7 @@ import '@fontsource/ibm-plex-mono/latin-400.css'
 import { StrictMode, useCallback, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { api, Me, Queue } from './api'
-import { go } from './nav'
+import { go, searchIn } from './nav'
 import { QueuePage } from './Queue'
 import { RecordPage } from './Record'
 import { Shell } from './Shell'
@@ -47,7 +47,7 @@ function App() {
     <Shell me={me.persona} queue={queue} path={path} onSignOut={() => api('/signout', {}).then(() => { go('/'); refresh() }, e => setQueueError(e.message))}>
       {page === 'submission' && id ? <SubmissionPage key={id + me.persona.id} id={Number(id)} me={me.persona} onChange={loadQueue} />
         : page === 'record' && id ? <RecordPage key={id} id={Number(id)} />
-          : <QueuePage key={me.persona.id + path} me={me.persona} data={queue} loadError={queueError} reload={loadQueue} stage={page === 'stage' ? id : undefined} />}
+          : <QueuePage key={me.persona.id + path} me={me.persona} data={queue} loadError={queueError} reload={loadQueue} stage={page === 'stage' ? id : undefined} search={searchIn(path).trim()} />}
     </Shell>
   )
 }

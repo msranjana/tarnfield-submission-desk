@@ -86,6 +86,21 @@ def me(request: Request):
 
 TURN = {"assistant": ("needs_check", "manual"), "underwriter": ("ready", "awaiting_broker", "manual"), "senior": ("referred",), "compliance": ()}
 DECIDABLE = {"underwriter": ("ready", "awaiting_broker", "manual"), "senior": ("ready", "awaiting_broker", "manual", "referred")}
+WORKABLE = {"assistant": ("needs_check", "manual"), **DECIDABLE}
+
+
+def holder(s: Submission) -> dict | None:
+    """Who is working on this. It lapses once the submission moves to a stage that person cannot act on."""
+    return s.owner if s.owner and s.status in WORKABLE.get(s.owner["role"], ()) else None
+
+
+def claim(s: Submission, persona: dict) -> None:
+    """The first person to act on a submission holds it, so two people never do the same work."""
+    held = holder(s)
+    if held and held["id"] != persona["id"]:
+        raise HTTPException(409, f"{held['name']} is working on this. Take it over first if you need to.")
+    if not held:
+        s.owner = {"id": persona["id"], "name": persona["name"], "role": persona["role"], "at": now().isoformat() + "Z"}
 
 
 def why(s: Submission) -> str:
@@ -115,6 +130,7 @@ def summary(s: Submission, persona: dict) -> dict:
             "recommendation": (s.assessment or {}).get("recommendation"),
             "received_at": s.received_at.isoformat() + "Z",
             "first_response_at": s.first_response_at.isoformat() + "Z" if s.first_response_at else None,
+            "policy_ref": s.policy_ref, "owner": holder(s),
             "yours": s.status in TURN[persona["role"]]}
 
 
@@ -134,20 +150,22 @@ def view(db, s: Submission, persona: dict) -> dict:
                        "value": c["value"] if c else f["value"], "correction": c})
     sample = next((m for m in inbox.manifest() if m["key"] == s.sample_key), None)
     names = {d.filename for d in s.documents}
-    can_work = role == "assistant" and s.status in ("needs_check", "manual")
-    can_decide = s.status in DECIDABLE.get(role, ())
+    held = holder(s)
+    free = not held or held["id"] == persona["id"]
+    can_work = free and role == "assistant" and s.status in ("needs_check", "manual")
+    can_decide = free and s.status in DECIDABLE.get(role, ())
+    can_add = role == "assistant" and (s.status == "awaiting_broker" or can_work)
     return {
         **summary(s, persona), "stage": s.stage, "problem": s.problem, "fields": fields,
         "locations": x["locations"] if x else [], "losses": x["losses"] if x else [],
         "loss_history": x["loss_history"] if x else None, "loss_summary": facts.losses(x, s.corrections) if x else None,
         "flags": s.flags, "checks": s.checks, "assessment": s.assessment, "email": s.email, "decision": s.decision,
-        "policy_ref": s.policy_ref,
         "documents": [{"id": d.id, "key": f"D{n}", "filename": d.filename, "kind": d.kind, "segments": d.segments,
                        "problem": d.problem} for n, d in enumerate(s.documents, 1)],
         "can": {"work": can_work, "decide": can_decide,
-                "add_documents": role == "assistant" and s.status in ("needs_check", "manual", "awaiting_broker"),
-                "sample_reply": bool(role == "assistant" and sample and sample.get("reply") and s.email and s.email.get("sent_at")
-                                     and not names & set(sample["reply"]) and s.status != "processing"),
+                "take": s.status in WORKABLE.get(role, ()), "add_documents": can_add,
+                "sample_reply": bool(can_add and sample and sample.get("reply") and s.email and s.email.get("sent_at")
+                                     and not names & set(sample["reply"])),
                 "refer": can_decide and role == "underwriter",
                 "quote_block": quote_block(s, persona) if can_decide else None},
     }
@@ -239,6 +257,10 @@ assistant = auth.require("assistant")
 
 
 def _reprocess(db, s: Submission, files, persona) -> dict:
+    if s.status == "awaiting_broker":     # a broker reply brings it back to assistants, whoever had it
+        s.owner = None
+    else:
+        claim(s, persona)
     added = inbox.add_documents(db, s, files)
     # A question to the broker is open again until the new files answer it.
     s.flags = [{**i, "state": "open"} if i["state"] == "asked" else i for i in s.flags]
@@ -268,11 +290,38 @@ def sample_reply(id: int, db=Depends(database), persona: dict = Depends(assistan
 @app.post("/api/submissions/{id}/retry")
 def retry(id: int, db=Depends(database), persona: dict = Depends(assistant)):
     s = load(db, id, "manual")
+    claim(s, persona)
     s.status, s.stage, s.problem = "processing", "Waiting to start", None
     audit.record(db, s.id, persona["name"], persona["title"], "retry", "Asked the agents to try again")
     worker.enqueue(db, s.id)
     db.commit()
     return {"ok": True}
+
+
+# ---------- Who is working on it ----------
+
+@app.post("/api/submissions/{id}/take")
+def take(id: int, db=Depends(database), persona: dict = Depends(auth.require(*WORKABLE))):
+    s = load(db, id, *WORKABLE[persona["role"]])
+    held = holder(s)
+    if not held or held["id"] != persona["id"]:
+        s.owner = None
+        claim(s, persona)
+        audit.record(db, s.id, persona["name"], persona["title"], "taken",
+                     f"Took over from {held['name']}" if held else "Started working on this")
+        db.commit()
+    return view(db, s, persona)
+
+
+@app.post("/api/submissions/{id}/release")
+def release(id: int, db=Depends(database), persona: dict = Depends(auth.require(*WORKABLE))):
+    s = load(db, id, *WORKABLE[persona["role"]])
+    held = holder(s)
+    if held and held["id"] == persona["id"]:
+        s.owner = None
+        audit.record(db, s.id, persona["name"], persona["title"], "released", "Put this back for a colleague")
+        db.commit()
+    return view(db, s, persona)
 
 
 # ---------- Assistant ----------
@@ -286,6 +335,7 @@ class Resolution(BaseModel):
 @app.post("/api/submissions/{id}/flags/{flag_id}")
 def resolve(id: int, flag_id: str, body: Resolution, db=Depends(database), persona: dict = Depends(assistant)):
     s = load(db, id, "needs_check")
+    claim(s, persona)
     flags = [dict(i) for i in s.flags]
     flag = next((i for i in flags if i["id"] == flag_id), None)
     if not flag:
@@ -343,6 +393,7 @@ class Email(BaseModel):
 def send_email(id: int, body: Email, db=Depends(database), persona: dict = Depends(assistant)):
     """Stand-in for sending: the email is stored and shown, not delivered."""
     s = load(db, id, "needs_check", "manual")
+    claim(s, persona)
     if not s.email or s.email.get("sent_at"):
         raise HTTPException(409, "There is no unsent email")
     drafted = s.email
@@ -361,6 +412,7 @@ def send_email(id: int, body: Email, db=Depends(database), persona: dict = Depen
 @app.post("/api/submissions/{id}/email/redraft")
 def redraft(id: int, db=Depends(database), persona: dict = Depends(assistant)):
     s = load(db, id, "needs_check")
+    claim(s, persona)
     if (s.email or {}).get("sent_at"):
         raise HTTPException(409, "This email has already been sent")
     s.stage = "Drafting questions for the broker"
@@ -384,6 +436,7 @@ def _policy_entry(db, s: Submission, status: str) -> None:
 @app.post("/api/submissions/{id}/handoff")
 def handoff(id: int, db=Depends(database), persona: dict = Depends(assistant)):
     s = load(db, id, "needs_check")
+    claim(s, persona)
     if s.stage:
         raise HTTPException(409, "Wait for the email draft to finish")
     left = [i["label"] for i in s.flags if i["state"] == "open"]
@@ -415,6 +468,7 @@ class Decision(BaseModel):
 @app.post("/api/submissions/{id}/decision")
 def decide(id: int, body: Decision, db=Depends(database), persona: dict = Depends(auth.require("underwriter", "senior"))):
     s = load(db, id, *DECIDABLE[persona["role"]])
+    claim(s, persona)
     reason = body.reason.strip()
     if len(reason) < 15:
         raise HTTPException(400, "Give a reason that someone else could follow later")

@@ -7,6 +7,7 @@ export type Status = 'processing' | 'needs_check' | 'awaiting_broker' | 'ready' 
 export type Row = {
   id: number; status: Status; why: string; subject: string; sender: string; insured: string; broker: string
   effective_date: string; tiv: number | null; recommendation: Outcome | null; received_at: string; first_response_at: string | null; yours: boolean
+  policy_ref: string | null; owner: { id: string; name: string; at: string } | null
 }
 export type Queue = { items: Row[]; more_samples: boolean; agents_ready: boolean; runs_left: number }
 export type Evidence = { doc: string; loc: string; quote: string }
@@ -36,8 +37,8 @@ export type Submission = Row & {
   stage: string; problem: string | null; fields: Fact[]; locations: Location[]; losses: Loss[]
   loss_history: (Evidence & { status: string; years_covered: string; verified: boolean }) | null
   loss_summary: { claims: number; incurred: number; open_claims: number; years_covered: number; approx_loss_ratio?: number } | null
-  flags: Flag[]; checks: Check[]; assessment: Assessment | null; email: Email | null; decision: Decision | null; policy_ref: string | null; documents: Doc[]
-  can: { work: boolean; decide: boolean; add_documents: boolean; sample_reply: boolean; refer: boolean; quote_block: string | null }
+  flags: Flag[]; checks: Check[]; assessment: Assessment | null; email: Email | null; decision: Decision | null; documents: Doc[]
+  can: { take: boolean; work: boolean; decide: boolean; add_documents: boolean; sample_reply: boolean; refer: boolean; quote_block: string | null }
 }
 export type AuditEvent = { seq: number; at: string; actor: string; role: string; type: string; summary: string; data: Record<string, any>; hash: string }
 export type RecordData = {

@@ -1,7 +1,7 @@
-import { Archive, ArrowUpRight, CircleCheck, ClipboardList, FileSearch, Inbox, LucideIcon, Mail, Scale } from 'lucide-react'
+import { Archive, ArrowUpRight, CircleCheck, ClipboardList, FileSearch, Inbox, LucideIcon, Mail, Scale, Search } from 'lucide-react'
 import { ReactNode } from 'react'
 import { Persona, Queue, usd } from './api'
-import { go, MINE, mine, STAGES } from './nav'
+import { go, MINE, mine, searchIn, STAGES } from './nav'
 
 const ICON: Record<string, LucideIcon> = {
   agents: FileSearch, assistants: ClipboardList, broker: Mail, underwriters: Scale, senior: ArrowUpRight, decided: CircleCheck,
@@ -21,6 +21,11 @@ export function Shell({ me, queue, path, onSignOut, children }: { me: Persona; q
     <div className="shell">
       <nav className="side" aria-label="Main">
         <a className="brand" href="/" onClick={e => { e.preventDefault(); go('/') }}><strong>Tarnfield</strong> Submission desk</a>
+        <form className="find" role="search" onSubmit={e => e.preventDefault()}>
+          <Search size={16} strokeWidth={1.5} aria-hidden />
+          <input type="search" aria-label="Search all submissions" placeholder="Search" value={searchIn(path)}
+            onChange={e => go(e.target.value.trim() ? '/search/' + encodeURIComponent(e.target.value) : '/', path.startsWith('/search/'))} />
+        </form>
         <div className="navs">
           <Item to="/" icon={me.role === 'compliance' ? Archive : Inbox} label={MINE[me.role]} count={mine(rows, me).length} on={path === '/'} />
           <h2>All submissions</h2>

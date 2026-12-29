@@ -1,4 +1,4 @@
-import { ArrowLeft, Check as Tick, Circle, LoaderCircle } from 'lucide-react'
+import { ArrowLeft, Check as Tick, Circle, LoaderCircle, UserRound } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 import { amount, api, Check, day, Doc, Evidence, Flag, Outcome, OUTCOME, Persona, Reason, Submission, usd, when } from './api'
 import { EvidencePane } from './Evidence'
@@ -221,7 +221,7 @@ export function SubmissionPage({ id, me, onChange }: { id: number; me: Persona; 
 
   const act: Act = async (path, body = {}) => {
     setError('')
-    try { await api(path, body); await load(); onChange(); return true } catch (e) { setError((e as Error).message); return false }
+    try { await api(path, body); await load(); onChange(); return true } catch (e) { await load(); setError((e as Error).message); return false }
   }
   const show: Show = e => setTarget({ doc: e.doc, loc: e.loc, quote: e.quote })
   const open = s.flags.filter(f => f.state === 'open').length
@@ -239,6 +239,11 @@ export function SubmissionPage({ id, me, onChange }: { id: number; me: Persona; 
             <div><dt>Broker</dt><dd>{s.broker || s.sender}</dd></div>
             {s.policy_ref && <div><dt>Policy system</dt><dd className="mono">{s.policy_ref}</dd></div>}
           </dl>
+          {(s.owner || s.can.take) && <div className={`holder ${s.owner && s.owner.id !== me.id ? 'other' : ''}`}>
+            <UserRound size={16} strokeWidth={1.5} aria-hidden />
+            <span>{!s.owner ? 'Nobody is working on this' : s.owner.id === me.id ? 'You are working on this' : `${s.owner.name} has been working on this since ${when(s.owner.at)}`}</span>
+            {s.can.take && <button onClick={() => act(`/submissions/${s.id}/${s.owner?.id === me.id ? 'release' : 'take'}`)}>{!s.owner ? 'Start work' : s.owner.id === me.id ? 'Put back' : 'Take over'}</button>}
+          </div>}
         </header>
 
         {s.status === 'processing' ? <Progress s={s} /> : <>

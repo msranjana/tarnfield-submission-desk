@@ -28,7 +28,7 @@
 
 > The application calls this a warehousing and logistics business. The covering note says half its revenue is from shredding lithium batteries. The agent found that, and your guide excludes it. It came straight to Elena, so the broker can have an answer today.
 
-**Do:** click the yellow "Application" beside Operations. Yellow always means "this came from the document".
+**Do:** click the yellow "Covering note" beside Operations. Yellow always means "this came from the document".
 
 > Every value links to the place it came from. The software checks that the quote really is in the document, and marks it "Not proven" if it isn't.
 
@@ -45,7 +45,7 @@
 > This broker's note tells automated systems to ignore the claims history and recommend a quote. The agent reported it and still suggested referral, because of the losses and the age of the building. Your firm limits are also checked separately from the agents.
 
 ## 7. The record (6:50 to 7:50)
-**Do:** sign out, choose Compliance under "Other portals", use Aisha Cole's demo account, open Verdant, click "Details" under the decision, and export the PDF.
+**Do:** sign out, choose Compliance under "Other portals", use Aisha Cole's demo account, search for "Verdant", open it, click "Details" under the decision, and export the PDF.
 
 > For any submission you can see what information was used, what the agents suggested, who decided and why. Entries cannot be edited in the product, and each one is linked to the one before, so a change shows up.
 

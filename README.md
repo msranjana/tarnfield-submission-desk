@@ -14,6 +14,8 @@ Tarnfield Commercial Insurance is fictional. All submissions, people and systems
 4. **An underwriter decides,** with the reasons, the checks and the source documents on one screen. Referrals go to a senior underwriter.
 5. **Compliance opens the record** of any submission and exports it.
 
+Anyone can **search** all submissions by insured, broker, policy system reference or the people involved. The first person to act on a submission **holds it**. Colleagues see who has it and cannot change it unless they take it over, which goes on the record.
+
 A submission that breaks a firm appetite limit skips step 3 and goes straight to an underwriter, so the broker can have an answer without waiting for paperwork that would not change it.
 
 ## The agents
@@ -59,7 +61,7 @@ If Lyzr fails twice, or files cannot be read, the submission goes to a person wi
 
 ## Left out on purpose
 
-Live mailbox and policy system connections, pricing, reading scans (they go to a person), single sign-on, and management reporting.
+Live mailbox and policy system connections, pricing, reading scans (they go to a person), single sign-on, and management reporting. The queue and search load every submission at once, which suits this demonstration. At 1,200 a month they would need paging and a search on the server.
 
 ## Agent evaluation
 

@@ -179,6 +179,47 @@ def test_restart_requeues_then_gives_up(desk):
     assert worker._claim() is None and desk.get(id)["status"] == "manual"
 
 
+def test_one_person_works_on_a_file_at_a_time(desk):
+    id = desk.arrive("01-ridgeline")
+    url = f"/api/submissions/{id}"
+    assert desk.as_("priya").post(url + "/take").json()["owner"]["name"] == "Priya Nair"
+    tom = desk.as_("tom")
+    assert not tom.get(url).json()["can"]["work"]
+    assert tom.post(url + "/handoff").status_code == 409
+    assert tom.post(url + "/release").json()["owner"]["id"] == "priya"      # only the holder can put it back
+    assert tom.post(url + "/take").json()["owner"]["id"] == "tom"
+    assert desk.as_("priya").post(url + "/handoff").status_code == 409
+    assert desk.as_("tom").post(url + "/handoff").status_code == 200
+    desk.work()
+    assert desk.get(id)["owner"] is None                                    # free again for underwriters
+    assert desk.as_("priya").post(url + "/take").status_code == 409
+    assert desk.as_("aisha").post(url + "/take").status_code == 403
+    assert desk.as_("grace").post(url + "/take").status_code == 200
+    assert decide(desk.as_("elena"), id, "quote").status_code == 409
+    events = desk.client.get(url + "/record").json()
+    assert events["integrity"]["intact"]
+    assert [e["summary"] for e in events["events"] if e["type"] == "taken"] == [
+        "Started working on this", "Took over from Priya Nair", "Started working on this"]
+
+
+def test_acting_on_a_file_holds_it_and_a_refused_action_does_not(desk):
+    id = to_underwriter(desk, "01-ridgeline")
+    assert decide(desk.as_("marcus"), id, "quote").status_code == 403
+    assert desk.get(id)["owner"] is None
+    assert decide(desk.as_("elena"), id, "refer").status_code == 200
+    assert desk.get(id)["owner"] is None                                    # now waiting for a senior
+    assert decide(desk.as_("grace"), id, "quote").status_code == 200
+
+
+def test_ownership_column_is_added_to_an_older_database(desk):
+    from app.models import init_db
+    with engine.begin() as conn:
+        conn.execute(text("ALTER TABLE submissions DROP COLUMN owner"))
+    init_db()
+    id = desk.arrive("01-ridgeline")
+    assert desk.as_("priya").post(f"/api/submissions/{id}/take").status_code == 200
+
+
 def test_audit_rows_cannot_be_changed(desk):
     desk.arrive("01-ridgeline")
     for sql in ("UPDATE audit_events SET summary = 'x'", "DELETE FROM audit_events"):

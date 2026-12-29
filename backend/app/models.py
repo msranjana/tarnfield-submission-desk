@@ -2,7 +2,7 @@
 from datetime import datetime, timezone
 
 from sqlalchemy import (JSON, DateTime, ForeignKey, Integer, LargeBinary, String, Text,
-                        UniqueConstraint, create_engine, event, text)
+                        UniqueConstraint, create_engine, event, inspect, text)
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 from . import config
@@ -45,6 +45,7 @@ class Submission(Base):
     policy_ref: Mapped[str | None] = mapped_column(String(40))
     first_response_at: Mapped[datetime | None] = mapped_column(DateTime)
     decision: Mapped[dict | None]            # latest human decision
+    owner: Mapped[dict | None]               # who is working on it: id, name, role, at
     documents: Mapped[list["Document"]] = relationship(order_by="Document.id")
 
 
@@ -155,5 +156,7 @@ TRIGGERS = {
 def init_db() -> None:
     Base.metadata.create_all(engine)
     with engine.begin() as conn:
+        if "owner" not in {c["name"] for c in inspect(conn).get_columns("submissions")}:   # databases made before ownership
+            conn.execute(text("ALTER TABLE submissions ADD COLUMN owner JSON"))
         for statement in TRIGGERS[engine.dialect.name]:
             conn.execute(text(statement))

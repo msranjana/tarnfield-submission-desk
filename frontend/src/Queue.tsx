@@ -1,6 +1,7 @@
+import { UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { age, api, day, daysUntil, OUTCOME, Persona, Queue, Row, usd } from './api'
-import { go, MINE, mine, STAGES } from './nav'
+import { go, matches, MINE, mine, STAGES } from './nav'
 
 const EMPTY = {
   assistant: 'Nothing to check. New submissions appear here once the agents have read them.',
@@ -8,7 +9,7 @@ const EMPTY = {
   senior: 'No referrals waiting.', compliance: 'No submissions yet.',
 }
 
-function Table({ rows, record }: { rows: Row[]; record: boolean }) {
+function Table({ rows, record, me }: { rows: Row[]; record: boolean; me: Persona }) {
   return (
     <div className="scroll"><table className="queue">
       <thead><tr><th>Insured</th><th>Where it stands</th><th>Agents suggest</th><th className="num">Insured value</th><th>Cover starts</th><th className="num">Received</th></tr></thead>
@@ -16,8 +17,8 @@ function Table({ rows, record }: { rows: Row[]; record: boolean }) {
         const to = `/${record ? 'record' : 'submission'}/${r.id}`, left = daysUntil(r.effective_date)
         return (
           <tr key={r.id} onClick={() => go(to)}>
-            <td><a href={to} onClick={e => { e.preventDefault(); e.stopPropagation(); go(to) }}>{r.insured || r.subject}</a><small>{r.broker || r.sender}</small></td>
-            <td className={`state ${r.status}`}>{r.why}</td>
+            <td><a href={to} onClick={e => { e.preventDefault(); e.stopPropagation(); go(to) }}>{r.insured || r.subject}</a><small>{r.broker || r.sender}{r.policy_ref && <span className="mono">{r.policy_ref}</span>}</small></td>
+            <td className={`state ${r.status}`}>{r.why}{r.owner && <small className="owner"><UserRound size={13} strokeWidth={1.5} aria-hidden />{r.owner.id === me.id ? 'You are working on this' : `${r.owner.name} is working on this`}</small>}</td>
             <td>{r.status !== 'processing' && r.recommendation && <span className={`verdict ${r.recommendation}`}>{OUTCOME[r.recommendation]}</span>}</td>
             <td className="num">{usd(r.tiv)}</td>
             <td className="nowrap">{day(r.effective_date)}{left != null && left >= 0 && r.status !== 'decided' && <small className={left <= 30 ? 'soon' : ''}>in {left} day{left === 1 ? '' : 's'}</small>}</td>
@@ -65,21 +66,21 @@ function Upload({ onDone }: { onDone: () => void }) {
   )
 }
 
-export function QueuePage({ me, data, loadError, reload, stage }: { me: Persona; data: Queue | null; loadError: string; reload: () => void; stage?: string }) {
+export function QueuePage({ me, data, loadError, reload, stage, search }: { me: Persona; data: Queue | null; loadError: string; reload: () => void; stage?: string; search: string }) {
   const [error, setError] = useState('')
   const [adding, setAdding] = useState(false)
   const picked = STAGES.find(s => s.key === stage)
   const compliance = me.role === 'compliance'
   const problem = error || loadError
   if (!data) return <main className="page">{problem && <p className="error">{problem}</p>}</main>
-  const rows = picked ? data.items.filter(r => picked.statuses.includes(r.status)) : mine(data.items, me)
-  const newestFirst = compliance || picked?.key === 'decided'
+  const rows = search ? data.items.filter(r => matches(r, search)) : picked ? data.items.filter(r => picked.statuses.includes(r.status)) : mine(data.items, me)
+  const newestFirst = compliance || !!search || picked?.key === 'decided'
   const shown = newestFirst ? [...rows].reverse() : rows
   return (
     <main className="page">
       <div className="title">
-        <h1>{picked ? picked.label : MINE[me.role]}</h1>
-        {!compliance && <div className="actions">
+        <h1>{search ? `${rows.length} result${rows.length === 1 ? '' : 's'} for “${search}”` : picked ? picked.label : MINE[me.role]}</h1>
+        {!compliance && !search && <div className="actions">
           <button onClick={() => setAdding(!adding)}>{adding ? 'Cancel' : 'Add a submission'}</button>
           {data.more_samples && <button onClick={() => api('/inbox/next', {}).then(() => { setError(''); reload(); go('/stage/agents') }, e => setError(e.message))}>Receive next sample email</button>}
         </div>}
@@ -88,8 +89,8 @@ export function QueuePage({ me, data, loadError, reload, stage }: { me: Persona;
       {!data.agents_ready && <p className="notice">The agents are not connected, so new submissions will be passed to a person unread.</p>}
       {data.agents_ready && data.runs_left < 5 && <p className="notice">The daily limit on agent runs is nearly used up. New submissions may be passed to a person unread.</p>}
       {adding && <Upload onDone={() => { setAdding(false); reload(); go('/stage/agents') }} />}
-      {!picked && rows.length > 0 && <Totals rows={rows} me={me} />}
-      {shown.length ? <Table rows={shown} record={compliance} /> : <p className="empty">{picked ? 'No submissions at this stage.' : EMPTY[me.role]}</p>}
+      {!picked && !search && rows.length > 0 && <Totals rows={rows} me={me} />}
+      {shown.length ? <Table rows={shown} record={compliance} me={me} /> : <p className="empty">{search ? 'Search looks at the insured, broker, email subject, policy system reference and the people involved.' : picked ? 'No submissions at this stage.' : EMPTY[me.role]}</p>}
     </main>
   )
 }
