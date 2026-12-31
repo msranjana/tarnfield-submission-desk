@@ -67,7 +67,8 @@ def test_referral_goes_to_senior(desk):
     id = to_underwriter(desk, "04-meridian")
     client = desk.as_("elena")
     assert "Your authority" in desk.get(id)["can"]["quote_block"]
-    assert decide(client, id, "refer").json()["status"] == "referred"
+    r = decide(client, id, "refer").json()
+    assert r["status"] == "referred" and r["decision"]["differs"] is False
     assert decide(client, id, "decline").status_code == 409
     client = desk.as_("grace")
     assert decide(client, id, "refer").status_code == 403
@@ -259,6 +260,8 @@ def test_uploads(desk):
     assert desk.get(r.json()["id"])["status"] == "manual"
     docs = desk.get(r.json()["id"])["documents"]
     assert client.get(f"/api/documents/{docs[0]['id']}/pages/1.png").status_code == 404
+    served = client.get(f"/api/documents/{docs[0]['id']}/file")
+    assert served.headers["content-type"] == "application/octet-stream" and served.headers["content-disposition"].startswith("attachment")
 
 
 def test_api_paths_never_fall_through_to_the_page(desk):

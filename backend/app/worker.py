@@ -80,12 +80,23 @@ def _loop() -> None:
 def requeue(job_id: int) -> None:
     with Session() as db:
         job = db.get(Job, job_id)
-        if job.state != "running":
+        if not job or job.state != "running":
             return
-        job.state = "queued" if job.attempts < MAX_ATTEMPTS else "failed"
+        if job.attempts < MAX_ATTEMPTS:
+            job.state = "queued"
+            db.commit()
+            return
+        job.state = "failed"
+        kind, submission_id = job.kind, job.submission_id
         db.commit()
-        if job.state == "failed":
-            pipeline.to_manual(job.submission_id, "Preparation was interrupted more than once.")
+    # Give up in the same way a failed run does, so an interrupted email or re-analysis
+    # never sends a file that is already prepared to a person as if it were unreadable.
+    if kind == "email":
+        pipeline._stage(submission_id, "")
+    elif kind == "analyse":
+        pipeline.without_analyst(submission_id, "The analyst was interrupted more than once.")
+    else:
+        pipeline.to_manual(submission_id, "Preparation was interrupted more than once.")
 
 
 def _hand_back(job_id: int) -> None:

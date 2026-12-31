@@ -268,10 +268,11 @@ def file(id: int, db=Depends(database), _: dict = Depends(auth.user)):
     d = db.get(Document, id)
     if not d:
         raise HTTPException(404, "Document not found")
-    # Only PDFs open in the browser. Everything else downloads, so an upload can never run as a page.
+    # Only real PDFs open in the browser. A mislabelled upload downloads instead, so it can never run as a page.
     safe = re.sub(r'[^\w. -]', "_", d.filename, flags=re.ASCII)
-    return Response(d.content, media_type="application/pdf" if d.kind == "pdf" else "application/octet-stream",
-                    headers={"Content-Disposition": f'{"inline" if d.kind == "pdf" else "attachment"}; filename="{safe}"'})
+    is_pdf = d.kind == "pdf" and d.content.startswith(b"%PDF")
+    return Response(d.content, media_type="application/pdf" if is_pdf else "application/octet-stream",
+                    headers={"Content-Disposition": f'{"inline" if is_pdf else "attachment"}; filename="{safe}"'})
 
 
 @app.get("/api/documents/{id}/pages/{page}.png")
@@ -645,6 +646,8 @@ def reminder(id: int, db=Depends(database), persona: dict = Depends(assistant)):
     s.sent = s.sent or ([s.email] if last_sent(s) else [])
     s.email = draft(s, "reminder", "Hello,\n\nWe are still waiting to hear from you about this submission."
                     + (f" We need:\n\n{listed}" if listed else "") + "\n\nPlease tell us if the business has been placed elsewhere.")
+    audit.record(db, s.id, persona["name"], persona["title"], "reminder_drafted",
+                 f"Drafted a reminder to {s.sender}", {"covers": [i["id"] for i in asked]})
     db.commit()
     return view(db, s, persona)
 
@@ -737,8 +740,9 @@ def decide(id: int, body: Decision, db=Depends(database), persona: dict = Depend
     if body.decision == "quote" and (blocked := quote_block(s, persona)):
         raise HTTPException(403, blocked)
     recommended = (s.assessment or {}).get("recommendation")
-    # A senior deciding a file the agents wanted referred has followed the suggestion, not gone against it.
-    followed = recommended == "refer" and s.status == "referred"
+    # Referring a file the agents wanted referred, or a senior deciding a referred file,
+    # has followed the suggestion rather than gone against it.
+    followed = recommended == "refer" and (body.decision == "refer" or s.status == "referred")
     differs = bool(recommended) and recommended != body.decision and not followed
     s.decision = {"decision": body.decision, "differs": differs, "reason": reason, "by": persona["name"], "title": persona["title"],
                   "at": now().isoformat() + "Z", "recommendation": recommended,

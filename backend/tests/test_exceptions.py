@@ -383,3 +383,16 @@ def test_health_reports_a_stopped_worker(desk, monkeypatch):
     assert desk.client.get("/health").status_code == 200
     monkeypatch.setattr(worker, "healthy", lambda: False)
     assert desk.client.get("/health").status_code == 503
+
+
+def test_an_interrupted_email_job_does_not_send_the_file_to_a_person(desk):
+    id = desk.arrive("02-calloway")
+    with Session() as db:
+        db.add(Job(submission_id=id, kind="email", state="running", attempts=1))
+        db.commit()
+    worker.recover()
+    job = worker._claim()
+    assert job and job.kind == "email"
+    worker.recover()
+    desk.as_("priya")
+    assert desk.get(id)["status"] == "needs_check"

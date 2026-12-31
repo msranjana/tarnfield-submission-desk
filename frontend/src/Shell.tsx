@@ -22,7 +22,7 @@ export function Shell({ me, queue, path, onSignOut, children }: { me: Persona; q
     <div className="shell">
       <a className="skip" href="#content" onClick={e => { e.preventDefault(); document.getElementById('content')?.focus() }}>Skip to content</a>
       <nav className="side" aria-label="Main">
-        <Link className="brand" to="/"><strong>Tarnfield</strong> Submission desk</Link>
+        <Link className="brand" to="/"><span className="brandmark" aria-hidden>T</span><span className="brandtext"><strong>Tarnfield</strong><small>Submission desk</small></span></Link>
         <form className="find" role="search" onSubmit={e => e.preventDefault()}>
           <Search size={16} strokeWidth={1.5} aria-hidden />
           <input type="search" aria-label="Search all submissions" placeholder="Search" value={searchIn(path)}
