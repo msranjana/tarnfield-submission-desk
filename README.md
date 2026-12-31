@@ -4,6 +4,8 @@ Agents read each broker submission, prove what they found, check it against the 
 
 **Live site:** https://tarnfield-desk.onrender.com (pick a portal, then "Use a demo account"; no code needed). It runs on a free host that sleeps when idle, so the first visit can take a minute or more.
 
+**Demo video:** https://tarnfield-desk.onrender.com/demo.mp4 (under 2 minutes, with sound), or "Watch the demo" on the sign-in page.
+
 Tarnfield Commercial Insurance is fictional. All submissions, people and systems here are invented.
 
 ## How it works

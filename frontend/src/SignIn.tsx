@@ -1,5 +1,5 @@
-import { Archive, ArrowRight, ChevronDown, ClipboardList, Eye, EyeOff, FileCheck, LucideIcon, Scale, ScrollText, ShieldCheck, UserRound, UserRoundCheck } from 'lucide-react'
-import { useState } from 'react'
+import { Archive, ArrowRight, ChevronDown, ClipboardList, Eye, EyeOff, FileCheck, LucideIcon, Play, Scale, ScrollText, ShieldCheck, UserRound, UserRoundCheck, X } from 'lucide-react'
+import { useRef, useState } from 'react'
 import { api, Me, Role, usd } from './api'
 import { go } from './nav'
 
@@ -10,6 +10,21 @@ const PORTALS: { role: Role; name: string; about: string; icon: LucideIcon }[] =
   { role: 'compliance', name: 'Compliance', about: 'Read and export any record', icon: Archive },
 ]
 const LINE = { size: 16, strokeWidth: 1.5, 'aria-hidden': true } as const
+
+/** The video is fetched only when someone opens it. */
+function Tour() {
+  const box = useRef<HTMLDialogElement>(null)
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <button className="watch" onClick={() => { setOpen(true); box.current?.showModal() }}><Play {...LINE} fill="currentColor" />Watch the demo<small>2 min</small></button>
+      <dialog ref={box} className="tour" aria-label="Demo video" onClose={() => setOpen(false)} onClick={e => { if (e.target === box.current) box.current?.close() }}>
+        {open && <video src="/demo.mp4" poster="/demo.jpg" controls autoPlay playsInline />}
+        <button aria-label="Close the video" onClick={() => box.current?.close()}><X {...LINE} /></button>
+      </dialog>
+    </>
+  )
+}
 
 export function SignIn({ me, onDone }: { me: Me; onDone: () => void }) {
   const [role, setRole] = useState(new URLSearchParams(location.search).get('portal'))
@@ -45,6 +60,7 @@ export function SignIn({ me, onDone }: { me: Me; onDone: () => void }) {
             <li><UserRoundCheck {...LINE} />Decided by people</li>
             <li><ScrollText {...LINE} />Every step recorded</li>
           </ul>
+          <Tour />
         </div>
       </div>
       <div className="signin">
